@@ -7,7 +7,8 @@
 | Control de versión | Evolución de la ERS v2 de la entrega parcial |
 | Integrantes registrados en la entrega parcial | Enzo Carggiolis, Fernando Campos y Marcelo Perez |
 | Fecha de revisión | 2 de diciembre de 2026 |
-| Fuente de código frontend | [Go-tei/vesper](https://github.com/Go-tei/vesper) |
+| Fuente de código frontend | [Go-tei/vesper, rama de integración](https://github.com/Go-tei/vesper/tree/feature/fullstack-integration) |
+| Fuente de código backend | [Go-tei/vesper-backend](https://github.com/Go-tei/vesper-backend) |
 
 ## 1. Propósito y alcance
 
@@ -15,7 +16,7 @@ VESPER es una tienda académica de streetwear inspirada en cine, música, anime,
 
 El alcance comprende catálogo, cuenta, direcciones de perfil, carrito, compra de invitados y clientes, historial, contacto, administración y reportes. El pago académico admite aprobación o rechazo. Los comprobantes se identifican como material académico. Las consultas de contacto se almacenan para gestión desde el panel.
 
-El catálogo inicial reutiliza los activos y los precios del proyecto. Los cambios persistidos previamente en navegadores quedan fuera de la importación. Los criterios se basan en la ERS original y el enunciado final provisto. El cotejo con la pauta PDF oficial queda pendiente.
+El catálogo inicial reutiliza los activos y los precios del proyecto. Los cambios persistidos previamente en navegadores quedan fuera de la importación. Los criterios funcionales se basan en la ERS original y el enunciado final provisto. La matriz académica documenta el cotejo con la pauta oficial DSY1104. [Matriz de cumplimiento](matriz-cumplimiento.md)
 
 ## 2. Actores
 

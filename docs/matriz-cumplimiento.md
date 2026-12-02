@@ -1,31 +1,53 @@
 # VESPER — Matriz de cumplimiento de la evaluación final
 
-Los 16 indicadores se toman del enunciado recibido. El cotejo con la pauta PDF oficial queda pendiente. Los resultados de las suites están en el [informe de testing](cobertura-testing.md).
+Cotejo con **DSY1104 Instrucciones y Pauta EFT_EE_EP_Pres_Estudiante**, Duoc UC, 2024. Las pp. 3–6 describen la modalidad, las actividades y los entregables. Las pp. 7–14 contienen los 16 indicadores y sus ponderaciones. La pauta distribuye la Evaluación Final Transversal entre encargo (**40%**) y presentación (**60%**).
 
-## Encargo
+La columna de estado registra evidencia disponible. La calificación de cada indicador corresponde al docente según los niveles de la pauta: 100%, 80%, 60%, 30% o 0%. [Informe de testing](cobertura-testing.md)
 
-| Indicador y requisito | Implementación y archivos | Evidencia y prueba asociada | Estado y pendiente |
+## Condiciones y entregables oficiales
+
+La pauta prevé **equipos de hasta dos estudiantes** y **evaluación individual** para encargo y presentación (p. 3). La ERS identifica a tres integrantes de la entrega parcial. Quedan por confirmar con el docente la nómina habilitada para esta evaluación y la distribución efectiva de tareas. Los historiales y las PR permiten verificar contribuciones y cambios, cuando estos constan allí. [ERS](ERS-v2.md)
+
+La evaluación continúa el caso semestral e incorpora las retroalimentaciones y correcciones realizadas en las parciales (pp. 2 y 5). VESPER conserva su historial y la interfaz de la entrega anterior. Sin el registro de retroalimentación del curso, queda pendiente confirmar que las correcciones correspondan a todas las observaciones docentes. [Auditoría inicial](auditoria-inicial.md)
+
+| Entregable requerido, p. 5 | Ubicación y constatación |
+| --- | --- |
+| Enlace GitHub público del frontend | Repositorio accesible. La versión final está en la rama de integración. [Go-tei/vesper](https://github.com/Go-tei/vesper/tree/feature/fullstack-integration) |
+| Enlace GitHub público del backend | Repositorio independiente accesible en `main`. [Go-tei/vesper-backend](https://github.com/Go-tei/vesper-backend) |
+| Proyecto frontend comprimido | `vesper-frontend.zip`. Archivo independiente verificado con `unzip -t`. |
+| Proyecto backend comprimido | `vesper-backend.zip`. Archivo independiente verificado con `unzip -t`. |
+| Documento ERS | Markdown y PDF. [ERS-v2](ERS-v2.md) |
+| Manual de usuario | Markdown y PDF con capturas reales. [Manual de usuario](manual-usuario.md) |
+| Documento de cobertura del testing | Markdown, PDF e informes generados. [Cobertura de testing](cobertura-testing.md) |
+| Documentación de APIs | Markdown, PDF, OpenAPI y colección Postman. [Documentación de la API](documentacion-api.md) |
+| Documento APIs e Integración | Markdown y PDF. [APIs e Integración](apis-integracion.md) |
+
+La pauta exige los enlaces públicos de GitHub y la demostración funcional de la aplicación con base de datos, API REST, Swagger y autenticación (pp. 4–6). El enunciado del proyecto especifica además el alojamiento en Render y Cloudflare Pages con Supabase. Para la defensa se documentó la ejecución local con PostgreSQL. [Guía de despliegue](despliegue.md)
+
+## Encargo · 40%
+
+| Indicador y ponderación | Implementación y archivos | Evidencia y prueba asociada | Estado y pendiente |
 | --- | --- | --- | --- |
-| IE1.1.1 · HTML y CSS | Navegación y estructura semántica, video, imágenes, botones, formularios, footer, CSS externo y Bootstrap. `Layout.jsx`, `CatalogPage.jsx`, `InfoPages.jsx`, `style.css`. | Renderizado de componentes y capturas de portada y catálogo. | Verificado localmente con Chromium. Portada, menú, catálogo y recurso MP4. |
-| IE1.2.1 · Validación de formularios | Etiquetas, autocomplete, validación de entrada, carga y errores de Bean Validation. `Field.jsx`, `AuthPages.jsx`, `ContactPage.jsx`, `CartPages.jsx`, `AuthDtos`, `CommerceModels`. | Casos de formulario, credenciales inválidas y errores de API. | Verificado localmente con Karma, JUnit y recorrido de formularios. |
-| IE1.3.1 · Repositorio colaborativo | Historial frontend conservado, rama de integración y repositorio backend independiente. | Historial y PR de la parcial; ramas finales de frontend y backend. | Parcial. Publicación del backend y contribuciones del equipo pendientes de verificación. |
-| IE2.1.1 · Frontend y responsividad | React, JSX, props, estado, hooks, rutas y Context. `main.jsx`, `App.jsx`, `ShopContext.jsx`, tarjetas y rejilla responsiva. | DOM y estado en Karma, recorrido a anchos representativos. | Verificado a 390, 768 y 1440 px en Chromium y a 390 px en WebKit emulado. Safari en iPhone físico pendiente. |
-| IE2.3.1 · Testing frontend | Jasmine/Karma, Chromium e Istanbul. `tests/` y `karma.conf.cjs`. | `npm test`, informe de casos y salidas HTML, LCOV y JSON. | Verificado. 76 casos Karma aprobados y tres formatos de cobertura. |
-| IE3.1.1 · Backend y base de datos | Spring Boot Java 21, JPA, JDBC, Flyway, PostgreSQL. `application.yml`, migraciones V1 y V2, `Dockerfile`. | Arranque, health y catálogo leído desde PostgreSQL. | PostgreSQL 17, Flyway y health verificados localmente. Supabase y Render pendientes de acceso. |
-| IE3.2.1 · Integración REST y CRUD | Fetch, JSON, API pública y administrativa, transacciones y Swagger. `src/services/`, controladores y `documentacion-api.md`. | Pruebas de métodos, catálogo, checkout, historial y cambios administrativos. | Verificado localmente. CRUD, compras, inventario y OpenAPI; publicación remota pendiente. |
-| IE3.3.1 · Autenticación y autorización | Spring Security, BCrypt, JWT, cookie, CSRF, rol y propietario. Paquetes `auth` y `security`, `OrderService`, `api.js`. | Credenciales, JWT, renovación, revocación y acceso restringido. | Verificado localmente. JWT, permisos y renovación. La sesión y el comprobante también funcionaron en WebKit emulado. Queda pendiente Cloudflare y Safari en iPhone físico. |
+| IE1.1.1 · HTML y CSS · 4% | `Layout.jsx` estructura header, nav, main y footer. `CatalogPage.jsx`, `ProductCard.jsx` e `InfoPages.jsx` usan secciones, artículos, enlaces, imágenes y video. `style.css` y Bootstrap mantienen el diseño entre vistas. | Pruebas de DOM y navegación, capturas y revisión del recurso MP4. | Verificado en Chromium. |
+| IE1.2.1 · Validación de formularios en JS · 4% | `Field.jsx` asocia etiquetas, autocomplete y errores específicos. `AuthPages.jsx`, `CartPages.jsx` y `ContactPage.jsx` validan antes de enviar. Los DTO comprueban las entradas en el backend. | Karma verifica formularios y fallos de API. Chromium muestra validación en registro y contacto. JUnit verifica entradas inválidas. | Verificado en pruebas y recorrido local. |
+| IE1.3.1 · Repositorio colaborativo · 5% | Historial previo conservado, commits descriptivos, rama frontend y backend independiente en GitHub. | Historial original, PR anteriores y commits de integración consultables en ambos repositorios. | Parcial. Falta confirmar reparto y aportes del equipo de hasta dos. La integración final del frontend sigue en su rama pública de desarrollo. |
+| IE2.1.1 · Frontend y responsividad · 6% | React/Vite y JSX. Props en `ProductCard.jsx`, estado y hooks en páginas, Context en `ShopContext.jsx`, rutas en `App.jsx` y rejilla Bootstrap. | Pruebas de DOM y estado. Recorrido a 390, 768 y 1440 px en Chromium y perfil móvil en WebKit. | Verificado localmente. Safari en dispositivo físico sigue pendiente del alcance adicional del proyecto. |
+| IE2.3.1 · Proceso de testing y pruebas frontend · 5% | Jasmine y Karma con dobles HTTP, eventos DOM e Istanbul. `tests/` y `karma.conf.cjs`. | **76 casos aprobados**. Informes HTML, LCOV y JSON. Casos de renderizado, estado, carrito, login, validación, carga y administración. | Verificado. Cobertura de líneas 82,52%. |
+| IE3.1.1 · Backend y base de datos · 6% | Spring Boot y Java 21, servicios transaccionales, JPA/Hibernate, JDBC y PostgreSQL. `application.yml` y migraciones V1/V2. | Health y 17 casos de integración contra PostgreSQL local. En Supabase se verificaron las dos migraciones y los 13 productos iniciales. | Integración local y esquema remoto comprobados. Despliegue de Spring Boot en Render pendiente al cotejar la pauta. |
+| IE3.2.1 · Integración REST y CRUD · 6% | `src/services/` consume controladores Spring mediante Fetch y JSON. GET, POST, PUT y DELETE gestionan el catálogo y sus registros. Swagger publica contratos y autenticación. | CRUD de productos, categorías y usuarios, checkout, inventario y lectura desde otro contexto; OpenAPI con 39 operaciones. | Verificado localmente. Falta repetir el recorrido por la URL pública de Cloudflare. |
+| IE3.3.1 · Autenticación y autorización · 4% | Spring Security, BCrypt, JWT, cookie HttpOnly, rotación, revocación, CSRF y autorización por rol y propiedad. Paquetes `auth` y `security`, `OrderService`, `api.js` y guardas React. | Pruebas de credenciales, JWT, renovación, 403, propiedad y revocación. Chromium y WebKit verifican recarga; prueba WebKit con HTTPS local. | Verificado localmente. Falta verificar cookie y sesión sobre dominios públicos. |
 
-## Defensa individual
+## Defensa individual · 60%
 
-| Indicador y requisito | Implementación y archivos | Evidencia y prueba asociada | Estado y pendiente |
+| Indicador y ponderación | Aspecto que deberá explicar cada estudiante | Evidencia a mostrar | Estado |
 | --- | --- | --- | --- |
-| IE1.1.2 · Defensa HTML y CSS | Semántica, Bootstrap, CSS externo y adaptación por ancho. | Mostrar `Layout.jsx`, `style.css` y apertura de menú móvil. | Guion preparado. Exposición pendiente. |
-| IE1.2.2 · Defensa de formularios | Validación, estado de campos y alertas. | Mostrar `Field.jsx`, `ContactPage.jsx`, `ContactRequest` y error reproducible. | Guion preparado. Exposición pendiente. |
-| IE1.3.2 · Defensa Git | Ramas, commits verificables y alojamiento. | Ejecutar `git log` y `git show`, presentar la PR si está publicada. | Guion preparado. Exposición y backend público pendientes. |
-| IE2.1.2 · Defensa frontend | Props, estado, hooks, Context y rutas. | Mostrar una tarjeta, cambiar el filtro y seguir el estado hasta el DOM. | Guion preparado. Exposición pendiente. |
-| IE2.3.2 · Defensa testing | Dobles, DOM en Chromium, aserciones y cobertura. | Ejecutar `npm test`, mostrar un caso y abrir reporte HTML. | Guion preparado. Exposición pendiente. |
-| IE3.1.2 · Defensa backend | Capas, DTO, JPA, Hibernate, JDBC, migraciones, Supabase y Docker. | Mostrar clases de catálogo, migración, configuración, health y lectura. | Guion preparado. Exposición pendiente. |
-| IE3.2.2 · Defensa REST | Rutas, métodos, códigos, JSON, Fetch y Swagger. | Leer y modificar producto, verificar salida en otra sesión. | Guion preparado. Exposición pendiente. |
-| IE3.3.2 · Defensa seguridad | Hash, firma JWT, renovación, permisos y orígenes. | Mostrar `SecurityConfig`, `AuthService`, 403 de cliente y restauración. | Guion preparado. Exposición pendiente. |
+| IE1.1.2 · HTML y CSS · 5% | Justificar etiquetas, estructura, hoja externa y composición responsive. | `Layout.jsx`, `style.css`, navegación y menú móvil. | Guion preparado. Defensa pendiente. |
+| IE1.2.2 · Validación de formularios · 5% | Describir etiqueta, autocomplete, validación JavaScript, sugerencia y control de servidor. | `Field.jsx`, `ContactPage.jsx`, `ContactRequest` y error reproducible. | Guion preparado. Defensa pendiente. |
+| IE1.3.2 · Operaciones Git · 7% | Mostrar historial, rama, integración y responsabilidades reales del equipo. | `git log`, `git show` y PR o commits que acrediten aportes. | Guion preparado. Faltan nómina, aportes y defensa. |
+| IE2.1.2 · Frontend JS y responsividad · 9% | Argumentar React, props, estados, Context, rutas y adaptación con Bootstrap. | Mostrar una tarjeta reutilizada, cambiar un filtro y abrir catálogo a otro ancho. | Guion preparado. Defensa pendiente. |
+| IE2.3.2 · Proceso de pruebas frontend · 7% | Explicar configuración, aserciones, dobles, DOM, casos y métricas. | Ejecutar `npm test`, mostrar un caso y abrir el informe HTML. | Guion preparado. Defensa pendiente. |
+| IE3.1.2 · Backend y base de datos · 10% | Exponer arquitectura, lógica de negocio, modelo y conexión JDBC. | Mostrar controlador, servicio, entidad, migración, health y consulta de catálogo. | Guion preparado. Defensa pendiente. |
+| IE3.2.2 · Integración REST y CRUD · 9% | Argumentar el intercambio HTTP/JSON y mostrar lectura, creación, actualización y eliminación. | Crear un producto, leerlo, editarlo y retirarlo en la tienda y en Swagger. | Guion preparado. Defensa pendiente. |
+| IE3.3.2 · Acceso seguro · 8% | Mostrar login, persistencia de sesión, renovación y restricción por rol. | Acceder como cliente, recargar, obtener 403 e ingresar como administrador. | Guion preparado. Defensa pendiente. |
 
-La [guía de defensa](defensa-final.md) contiene preguntas, referencias concretas al código y un recorrido de 18 pasos.
+La presentación es en modalidad defensa. Cada estudiante debe responder preguntas y justificar decisiones con lenguaje técnico. La guía contiene preguntas con referencias al código y un recorrido de 18 pasos. [Guía de defensa](defensa-final.md)

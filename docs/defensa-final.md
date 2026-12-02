@@ -1,6 +1,6 @@
 # VESPER — Preparación de la defensa individual
 
-La presentación individual corresponde al 60% de la evaluación según el enunciado entregado. Prepara un recorrido con datos ficticios y un catálogo iniciado. Antes de la presentación comprueba el estado de PostgreSQL, API y frontend mediante la guía operativa. [Despliegue](despliegue.md)
+La pauta oficial DSY1104 asigna 60% a la presentación y 40% a la entrega. Evalúa individualmente a cada integrante. Prepara un recorrido con datos ficticios y un catálogo iniciado. Los dos repositorios deben ser públicos y la demostración debe mostrar la API conectada a la base de datos. Puedes ensayar el recorrido con PostgreSQL local. [Despliegue](despliegue.md) · [Indicadores de la defensa](matriz-cumplimiento.md)
 
 ## Preguntas probables y respuestas
 

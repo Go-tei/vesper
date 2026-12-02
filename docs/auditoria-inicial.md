@@ -1,6 +1,6 @@
 # VESPER — Auditoría inicial de la entrega final
 
-Se inspeccionó `Go-tei/vesper` en el commit `f25ae0d6fc82d53c378752b7f45e13a9d8742cd9`, antes de migrar la aplicación. La rama de desarrollo conserva ese historial. El enunciado aportado enumera los indicadores finales. Los PDF versionados son documentos de VESPER de la entrega parcial. El PDF oficial de la evaluación final queda pendiente de cotejo.
+Se inspeccionó `Go-tei/vesper` en el commit `f25ae0d6fc82d53c378752b7f45e13a9d8742cd9`, antes de migrar la aplicación. La rama de desarrollo conserva ese historial. La auditoría inicial se basó en la entrega parcial y el enunciado aportado. La matriz incorpora el cotejo posterior con el PDF oficial. [Matriz de cumplimiento](matriz-cumplimiento.md)
 
 | Elemento revisado | Hallazgo en el punto de partida | Trabajo derivado |
 | --- | --- | --- |
