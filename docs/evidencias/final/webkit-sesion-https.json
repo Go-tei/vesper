@@ -1,0 +1,13 @@
+{
+  "engine": "WebKit 26.5",
+  "device": "iPhone 13 emulado",
+  "origin": "HTTPS local de prueba",
+  "postgresRuntimeRole": true,
+  "roleRestrictedSchema": true,
+  "cookieHttpOnly": true,
+  "cookieSecure": true,
+  "cookieSameSiteLax": true,
+  "sessionRestoredAfterReload": true,
+  "refreshRotated": true,
+  "foreignOriginStatus": 403
+}

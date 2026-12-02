@@ -1,0 +1,1 @@
+Proxy Pages Functions: ruta, query, POST, cookie, CSRF, no-store y errores 503/502 verificados con upstream simulado.
