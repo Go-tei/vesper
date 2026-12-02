@@ -54,7 +54,7 @@ En Windows usa PowerShell, variables `$env:JWT_SECRET = '…'` y los comandos `.
 5. En **Settings → Data API**, deshabilita la API de datos si el proyecto está dedicado a VESPER. Si la organización la necesita para otros esquemas, conserva `vesper` fuera de **Exposed schemas**. Los roles `anon` y `authenticated` carecen de acceso a sus tablas. La identidad de los usuarios de la tienda se valida en Spring Security.
 6. Verifica con una conexión separada como `vesper_app.REFERENCIA_DEL_PROYECTO` que `SELECT count(*) FROM vesper.products;` entrega 13 tras una inicialización limpia. Usa ese usuario y su contraseña en Render.
 
-Referencia para el pooler, TLS y Data API.  
+Referencia para el pooler, TLS y Data API.
 [Conexiones PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres) · [Configuración de Data API](https://supabase.com/docs/guides/api/securing-your-api)
 
 ## 2. Render
