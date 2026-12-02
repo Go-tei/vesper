@@ -1,34 +1,53 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
-import { store } from '../services/store';
 import { PageTitle } from '../components/Layout';
 import { ProductList } from '../components/ProductList';
 import Feedback from '../components/Feedback';
+import LoadState from '../components/LoadState';
 export default function CatalogPage({ offersOnly = false, showHero = false }) {
-  const { products, categories } = useShop();
+  const {
+    products,
+    categories,
+    addToCart,
+    catalogLoading,
+    catalogError,
+    refreshCatalog,
+    sessionLoading,
+    cartLoading,
+  } = useShop();
+  useEffect(() => {
+    void refreshCatalog?.();
+  }, [refreshCatalog]);
   const { nombre } = useParams();
   const [params, setParams] = useSearchParams();
   const text = params.get('buscar') || '';
   const category = nombre || params.get('categoria') || '';
+  const available = params.get('stock') || '';
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const visible = products.filter(
     (p) =>
       (!offersOnly || p.descuento > 0) &&
       (!category || p.categoria === category) &&
+      (!available || p.stock > 0 === (available === 'disponible')) &&
       `${p.nombre} ${p.descripcion}`
         .toLocaleLowerCase('es')
         .includes(text.trim().toLocaleLowerCase('es')),
   );
-  function add(id) {
+  async function add(id) {
+    if (busy) return;
+    setBusy(true);
     try {
-      store.addToCart(id);
+      await addToCart(id);
       setMessage('Producto agregado al carrito.');
       setError('');
     } catch (e) {
       setError(e.message);
       setMessage('');
+    } finally {
+      setBusy(false);
     }
   }
   function search(key, value) {
@@ -71,7 +90,7 @@ export default function CatalogPage({ offersOnly = false, showHero = false }) {
             : 'Piezas para quienes encuentran referencias en todas partes.'}
         </PageTitle>
         <div className="row g-3 align-items-end mb-4">
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label htmlFor="buscar" className="form-label">
               Buscar
             </label>
@@ -103,8 +122,23 @@ export default function CatalogPage({ offersOnly = false, showHero = false }) {
             </div>
           )}
           <div className="col-md-2">
+            <label htmlFor="stock" className="form-label">
+              Disponibilidad
+            </label>
+            <select
+              id="stock"
+              className="form-select"
+              value={available}
+              onChange={(event) => search('stock', event.target.value)}
+            >
+              <option value="">Todos</option>
+              <option value="disponible">Disponibles</option>
+              <option value="agotado">Agotados</option>
+            </select>
+          </div>
+          <div className="col-md-2">
             <p className="small mb-2" aria-live="polite">
-              {visible.length} productos
+              {!catalogLoading && !catalogError && `${visible.length} productos`}
             </p>
           </div>
         </div>
@@ -119,7 +153,31 @@ export default function CatalogPage({ offersOnly = false, showHero = false }) {
           }
           type="success"
         />
-        <ProductList products={visible} onAdd={add} />
+        <LoadState
+          loading={catalogLoading}
+          error={catalogError}
+          retry={refreshCatalog}
+          label="Cargando catálogo…"
+        />
+        {!catalogLoading && !catalogError && (
+          <ProductList
+            products={visible}
+            onAdd={add}
+            busy={busy || sessionLoading || cartLoading}
+          />
+        )}
+        {showHero && (
+          <video
+            className="w-100 mt-4"
+            controls
+            playsInline
+            preload="metadata"
+            aria-label="VESPER Ritual 001, Night Signal"
+          >
+            <source src="assets/video/vesper-loop.mp4" type="video/mp4" />
+            Tu navegador no puede reproducir el video.
+          </video>
+        )}
       </section>
     </>
   );

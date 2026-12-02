@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatCLP, priceFor } from '../services/store';
-export function ProductCard({ product, onAdd }) {
+export function ProductCard({ product, onAdd, busy = false }) {
   return (
     <article className="card product-card">
       <Link to={`/productos/${product.id}`} className="product-image-link">
@@ -22,7 +22,7 @@ export function ProductCard({ product, onAdd }) {
         <p className="small">{product.stock > 0 ? `${product.stock} disponibles` : 'Agotado'}</p>
         <button
           className="btn btn-vesper w-100"
-          disabled={product.stock <= 0}
+          disabled={busy || product.stock <= 0}
           onClick={() => onAdd(product.id)}
         >
           {product.stock > 0 ? 'Agregar al carrito' : 'Sin stock'}

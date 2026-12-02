@@ -1,35 +1,72 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
-import { store } from '../services/store';
+import { useAsyncResource } from '../context/useAsyncResource';
+import {
+  addressAutocomplete,
+  validEmail,
+  validName,
+  validPassword,
+  validPhone,
+} from '../services/validation';
 import Field from '../components/Field';
 import Feedback from '../components/Feedback';
+import LoadState from '../components/LoadState';
 import { PageTitle } from '../components/Layout';
 import { Receipt } from './CartPages';
+
+const initialAuthData = { nombre: '', email: '', password: '', confirm: '' };
+const nameError = 'Ingresa un nombre de 3 a 100 caracteres.';
+const emailError = 'Ingresa un correo válido, por ejemplo nombre@correo.cl.';
+const passwordError = 'Usa al menos 8 caracteres y un máximo de 72 bytes.';
+const phoneError = 'Ingresa un teléfono válido con 8 a 15 dígitos.';
+
 export function AuthPage({ register = false }) {
-  const { session } = useShop();
+  const {
+    session,
+    sessionLoading,
+    sessionError,
+    restoreSession,
+    login,
+    register: createAccount,
+  } = useShop();
   const navigate = useNavigate();
   const location = useLocation();
-  const [data, setData] = useState({ nombre: '', email: '', password: '', confirm: '' });
+  const [data, setData] = useState(initialAuthData);
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
-  const target =
-    (typeof location.state?.from === 'string'
-      ? location.state.from
-      : location.state?.from?.pathname) || '/perfil';
+  const [busy, setBusy] = useState(false);
+  const target = location.state?.from?.pathname || '/perfil';
+
   if (session) return <Navigate to={session.role === 'admin' ? '/admin' : target} replace />;
-  function submit(e) {
-    e.preventDefault();
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy || sessionLoading) return;
+
+    const validation = {};
+    if (!validEmail(data.email)) validation.email = emailError;
+    if (register && !validName(data.nombre)) validation.nombre = nameError;
+    if (!data.password) validation.password = 'Ingresa tu contraseña.';
+    else if (register && !validPassword(data.password)) validation.password = passwordError;
+    if (register && data.password !== data.confirm)
+      validation.confirm = 'Las contraseñas no coinciden.';
+
+    setErrors(validation);
+    setError('');
+    if (Object.keys(validation).length) return;
+
+    setBusy(true);
     try {
-      if (register) {
-        if (data.password !== data.confirm) throw new Error('Las contraseñas no coinciden.');
-        store.register(data);
-      } else store.login(data.email, data.password);
-      const current = store.getSnapshot().session;
+      const current = register ? await createAccount(data) : await login(data.email, data.password);
       navigate(current.role === 'admin' ? '/admin' : target, { replace: true });
-    } catch (err) {
-      setError(err.message);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
     }
   }
+
   return (
     <section className="container login-shell">
       <div className="login-card">
@@ -40,40 +77,41 @@ export function AuthPage({ register = false }) {
             ? 'Guarda tus datos y revisa tus pedidos.'
             : 'Ingresa para continuar tu historia.'}
         </p>
+        <LoadState
+          loading={sessionLoading}
+          error={sessionError}
+          retry={restoreSession}
+          label="Verificando sesión…"
+        />
         <form onSubmit={submit} noValidate>
           <Feedback message={error} />
           {(register
             ? [
-                ['nombre', 'Nombre', 'text'],
-                ['email', 'Correo', 'email'],
-                ['password', 'Contraseña', 'password'],
-                ['confirm', 'Repetir contraseña', 'password'],
+                ['nombre', 'Nombre', 'text', 'name'],
+                ['email', 'Correo', 'email', 'email'],
+                ['password', 'Contraseña', 'password', 'new-password'],
+                ['confirm', 'Repetir contraseña', 'password', 'new-password'],
               ]
             : [
-                ['email', 'Correo', 'email'],
-                ['password', 'Contraseña', 'password'],
+                ['email', 'Correo', 'email', 'username'],
+                ['password', 'Contraseña', 'password', 'current-password'],
               ]
-          ).map(([name, label, type]) => (
+          ).map(([name, label, type, autoComplete]) => (
             <Field
               key={name}
               name={name}
               label={label}
               type={type}
               value={data[name]}
-              onChange={(e) => setData({ ...data, [name]: e.target.value })}
-              autoComplete={
-                name === 'password'
-                  ? register
-                    ? 'new-password'
-                    : 'current-password'
-                  : name === 'email'
-                    ? 'username'
-                    : undefined
-              }
+              error={errors[name]}
+              onChange={(event) => setData({ ...data, [name]: event.target.value })}
+              autoComplete={autoComplete}
               required
             />
           ))}
-          <button className="btn btn-vesper w-100">{register ? 'Crear cuenta' : 'Ingresar'}</button>
+          <button className="btn btn-vesper w-100" disabled={busy || sessionLoading}>
+            {busy ? 'Procesando…' : register ? 'Crear cuenta' : 'Ingresar'}
+          </button>
         </form>
         <p className="mt-3">
           {register ? '¿Ya tienes cuenta?' : '¿Primera vez?'}{' '}
@@ -81,48 +119,90 @@ export function AuthPage({ register = false }) {
             {register ? 'Iniciar sesión' : 'Regístrate'}
           </Link>
         </p>
-        {!register && (
-          <details className="small-note">
-            <summary>Cuentas para la demostración</summary>
-            <p className="mt-2">
-              Administrador: admin@vesper.cl / admin123
-              <br />
-              Cliente: usuario@vesper.cl / user123
-            </p>
-            <p>Usa datos ficticios. Las cuentas de esta versión se guardan localmente.</p>
-          </details>
-        )}
       </div>
     </section>
   );
 }
+
 export function ProfilePage() {
-  const { session, orders } = useShop();
+  const shop = useShop();
   const location = useLocation();
-  const [data, setData] = useState(() => ({
-    nombre: session?.nombre || '',
-    email: session?.email || '',
-    telefono: session?.telefono || '',
-    direccion: session?.direccion || '',
-    comuna: session?.comuna || '',
-    region: session?.region || '',
-    password: '',
-  }));
+  const { session, sessionLoading, sessionError, restoreSession } = shop;
+
+  if (sessionLoading || sessionError)
+    return (
+      <section className="container">
+        <PageTitle title="Mi perfil" />
+        <LoadState
+          loading={sessionLoading}
+          error={sessionError}
+          retry={restoreSession}
+          label="Verificando sesión…"
+        />
+      </section>
+    );
+  if (!session) return <Navigate to="/login" state={{ from: location }} replace />;
+
+  return <AccountProfile key={session.id} shop={shop} />;
+}
+
+function AccountProfile({ shop }) {
+  const { session, saveProfile, listOrders } = shop;
+  const [data, setData] = useState(() => ({ ...session, password: '', currentPassword: '' }));
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  if (!session) return <Navigate to="/login" state={{ from: location }} replace />;
-  function submit(e) {
-    e.preventDefault();
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+  const history = useAsyncResource(listOrders);
+  const orders = history.data || [];
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const validation = {};
+    if (!validName(data.nombre)) validation.nombre = nameError;
+    if (!validEmail(data.email)) validation.email = emailError;
+    if (data.telefono.trim() && !validPhone(data.telefono)) validation.telefono = phoneError;
+    if (data.password && !validPassword(data.password)) validation.password = passwordError;
+    if (
+      (data.email.trim().toLowerCase() !== session.email || data.password) &&
+      !data.currentPassword
+    )
+      validation.currentPassword =
+        'Confirma tu contraseña actual para cambiar el correo o la contraseña.';
+    if (
+      [
+        data.direccion,
+        data.comuna,
+        data.region,
+        data.numero,
+        data.departamento,
+        data.codigoPostal,
+      ].some((value) => value?.trim())
+    ) {
+      if (data.direccion.trim().length < 3)
+        validation.direccion = 'Ingresa la calle de tu dirección.';
+      if (data.comuna.trim().length < 2) validation.comuna = 'Ingresa la comuna de tu dirección.';
+      if (data.region.trim().length < 2) validation.region = 'Ingresa la región de tu dirección.';
+    }
+
+    setErrors(validation);
+    setError('');
+    setMessage('');
+    if (Object.keys(validation).length) return;
+
+    setBusy(true);
     try {
-      store.saveProfile(data);
+      const updated = await saveProfile(data);
+      setData({ ...updated, password: '', currentPassword: '' });
       setMessage('Perfil actualizado.');
-      setError('');
-      setData({ ...data, password: '' });
-    } catch (err) {
-      setError(err.message);
-      setMessage('');
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
     }
   }
+
   return (
     <section className="container">
       <PageTitle eyebrow="TU ESPACIO" title="Mi perfil" />
@@ -133,42 +213,46 @@ export function ProfilePage() {
             <Feedback message={error} />
             <Feedback message={message} type="success" />
             {[
-              ['nombre', 'Nombre', 'text'],
-              ['email', 'Correo', 'email'],
-              ['telefono', 'Teléfono', 'tel'],
-              ['direccion', 'Dirección', 'text'],
+              ['nombre', 'Nombre', 'text', 'name'],
+              ['email', 'Correo', 'email', 'email'],
+              ['telefono', 'Teléfono', 'tel', 'tel'],
+              ['direccion', 'Calle o dirección', 'text'],
+              ['numero', 'Número (opcional)', 'text'],
+              ['departamento', 'Departamento (opcional)', 'text'],
               ['comuna', 'Comuna', 'text'],
               ['region', 'Región', 'text'],
-              ['password', 'Nueva contraseña (opcional)', 'password'],
-            ].map(([name, label, type]) => (
+              ['codigoPostal', 'Código postal (opcional)', 'text'],
+              ['password', 'Nueva contraseña (opcional)', 'password', 'new-password'],
+              ['currentPassword', 'Contraseña actual', 'password', 'current-password'],
+            ].map(([name, label, type, autoComplete]) => (
               <Field
                 key={name}
                 name={name}
                 label={label}
                 type={type}
-                value={data[name]}
-                onChange={(e) => setData({ ...data, [name]: e.target.value })}
+                value={data[name] || ''}
+                error={errors[name]}
+                autoComplete={autoComplete || addressAutocomplete[name]}
+                onChange={(event) => setData({ ...data, [name]: event.target.value })}
               />
             ))}
-            <button className="btn btn-vesper">Guardar perfil</button>
+            <button className="btn btn-vesper" disabled={busy}>
+              {busy ? 'Guardando…' : 'Guardar perfil'}
+            </button>
           </form>
         </div>
         <div className="col-lg-7">
           <h2 className="h4">Mi historial de compras</h2>
-          {orders.filter((o) => String(o.userId) === String(session.id)).length ? (
-            orders
-              .filter((o) => String(o.userId) === String(session.id))
-              .slice()
-              .reverse()
-              .map((order) => (
-                <details key={order.id} className="mb-3">
-                  <summary className="panel">
-                    Pedido {order.id} · {new Date(order.fecha).toLocaleDateString('es-CL')}
-                  </summary>
-                  <Receipt order={order} />
-                </details>
-              ))
-          ) : (
+          <LoadState {...history} label="Cargando historial…" />
+          {orders.map((order) => (
+            <details key={order.id} className="mb-3">
+              <summary className="panel">
+                Pedido {order.id} · {new Date(order.fecha).toLocaleDateString('es-CL')}
+              </summary>
+              <Receipt order={order} />
+            </details>
+          ))}
+          {!history.loading && !history.error && !orders.length && (
             <div className="empty-state">
               Aún no tienes pedidos. <Link to="/productos">Explorar catálogo</Link>
             </div>

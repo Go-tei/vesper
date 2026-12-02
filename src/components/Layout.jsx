@@ -1,15 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
-import { store } from '../services/store';
+import Feedback from './Feedback';
 export default function Layout({ children }) {
-  const { session, cart } = useShop();
+  const { session, cart, logout, sessionLoading } = useShop();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => {
     setOpen(false);
     window.scrollTo(0, 0);
   }, [pathname]);
+  async function signOut() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setLogoutError('');
+    try {
+      await logout();
+    } catch (error) {
+      setLogoutError(error.message);
+    } finally {
+      setLoggingOut(false);
+    }
+  }
   return (
     <>
       <a
@@ -72,20 +86,32 @@ export default function Layout({ children }) {
                   >
                     {session.role === 'admin' ? 'Administración' : session.nombre}
                   </NavLink>
-                  <button className="btn btn-sm btn-outline-light" onClick={() => store.logout()}>
-                    Salir
+                  <button
+                    className="btn btn-sm btn-outline-light"
+                    type="button"
+                    disabled={loggingOut}
+                    onClick={signOut}
+                  >
+                    {loggingOut ? 'Cerrando sesión…' : 'Salir'}
                   </button>
                 </>
               ) : (
-                <NavLink className="nav-link" to="/login">
-                  Ingresar
-                </NavLink>
+                !sessionLoading && (
+                  <NavLink className="nav-link" to="/login">
+                    Ingresar
+                  </NavLink>
+                )
               )}
             </div>
           </div>
         </nav>
       </header>
       <main id="contenido" tabIndex="-1">
+        {logoutError && (
+          <div className="container">
+            <Feedback message={logoutError} />
+          </div>
+        )}
         {children}
       </main>
       <footer className="site-footer">

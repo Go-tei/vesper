@@ -1,32 +1,46 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
 import { PageTitle } from '../components/Layout';
 import { articles } from '../data/articles';
+import LoadState from '../components/LoadState';
 export function CategoriesPage() {
-  const { categories, products } = useShop();
+  const { categories, products, catalogLoading, catalogError, refreshCatalog } = useShop();
+  useEffect(() => {
+    void refreshCatalog?.();
+  }, [refreshCatalog]);
   return (
     <section className="container">
       <PageTitle eyebrow="ENCUENTRA TU SILUETA" title="Categorías" />
+      <LoadState
+        loading={catalogLoading}
+        error={catalogError}
+        retry={refreshCatalog}
+        label="Cargando categorías…"
+      />
       <div className="row g-4">
-        {categories.map((category) => {
-          const items = products.filter((p) => p.categoria === category.nombre);
-          return (
-            <div className="col-md-4" key={category.id}>
-              <Link
-                className="category-tile"
-                to={`/categorias/${encodeURIComponent(category.nombre)}`}
-              >
-                {items[0] && <img src={items[0].imagen} alt="" />}
-                <div>
-                  <h2 className="h3">{category.nombre} ↗</h2>
-                  <span>{items.length} productos</span>
-                </div>
-              </Link>
-            </div>
-          );
-        })}
+        {!catalogError &&
+          categories.map((category) => {
+            const items = products.filter((p) => p.categoria === category.nombre);
+            return (
+              <div className="col-md-4" key={category.id}>
+                <Link
+                  className="category-tile"
+                  to={`/categorias/${encodeURIComponent(category.nombre)}`}
+                >
+                  {items[0] && <img src={items[0].imagen} alt="" />}
+                  <div>
+                    <h2 className="h3">{category.nombre} ↗</h2>
+                    <span>{items.length} productos</span>
+                  </div>
+                </Link>
+              </div>
+            );
+          })}
       </div>
-      {!categories.length && <p>No hay categorías disponibles.</p>}
+      {!catalogLoading && !catalogError && !categories.length && (
+        <p>No hay categorías disponibles.</p>
+      )}
     </section>
   );
 }
@@ -55,8 +69,8 @@ export function AboutPage() {
             Permite explorar productos, simular compras y administrar un catálogo.
           </p>
           <p>
-            Los pedidos y cuentas se guardan en el navegador. No se realizan ventas ni cobros
-            reales. Las referencias culturales del catálogo se utilizan con fines académicos.
+            Los pedidos y cuentas se guardan en la base de datos de VESPER. No se realizan ventas ni
+            cobros reales. Las referencias culturales del catálogo se utilizan con fines académicos.
           </p>
           <Link className="btn btn-vesper" to="/productos">
             Conocer el catálogo

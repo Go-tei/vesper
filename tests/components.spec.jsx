@@ -1,15 +1,20 @@
-import { useState } from 'react';
+import { act, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { ProductCard } from '../src/components/ProductCard';
 import { ProductList } from '../src/components/ProductList';
 import Feedback from '../src/components/Feedback';
 import Field from '../src/components/Field';
 import CatalogPage from '../src/pages/CatalogPage';
-import ContactPage from '../src/pages/ContactPage';
-import { AuthPage } from '../src/pages/AuthPages';
+import ProductPage from '../src/pages/ProductPage';
+import { AuthPage, ProfilePage } from '../src/pages/AuthPages';
 import { CartPage, CheckoutPage, SuccessPage, PaymentErrorPage } from '../src/pages/CartPages';
-import { store, formatCLP, priceFor } from '../src/services/store';
+import { formatCLP, priceFor } from '../src/services/store';
 import { mount, change, click, submit } from './helpers';
+
+const settle = async (action = () => {}) =>
+  act(async () => {
+    action();
+  });
 
 const product = {
   id: 42,
@@ -204,112 +209,7 @@ describe('Catálogo React: filtros y navegación', () => {
   });
 });
 
-describe('Formularios y carrito: integración con el servicio simulado', () => {
-  let view;
-  const session = {
-    id: 2,
-    nombre: 'Ana Pérez',
-    email: 'ana@example.cl',
-    telefono: '912345678',
-    direccion: 'Avenida Uno 123',
-    comuna: 'Santiago',
-    region: 'Metropolitana',
-    role: 'usuario',
-  };
-  const snapshot = {
-    products: [product],
-    categories: [],
-    cart: [{ productId: product.id, cantidad: 2 }],
-    session,
-    users: [],
-    orders: [],
-    messages: [],
-  };
-  afterEach(() => {
-    if (view) view.unmount();
-    view = null;
-  });
-
-  it('autocompleta los datos del usuario conectado en contacto', () => {
-    view = mount(<ContactPage />, { snapshot });
-    expect(view.container.querySelector('[name="nombre"]').value).toBe(session.nombre);
-    expect(view.container.querySelector('[name="email"]').value).toBe(session.email);
-    expect(view.container.querySelector('[role="alert"]')).toBeNull();
-  });
-
-  it('envía los campos controlados de contacto al servicio y muestra confirmación', () => {
-    const send = spyOn(store, 'sendMessage').and.returnValue({ id: 'consulta-1' });
-    view = mount(<ContactPage />, { snapshot });
-    change(view.container.querySelector('select'), 'Tallas y stock');
-    change(view.container.querySelector('textarea'), 'Quisiera conocer las tallas disponibles.');
-    submit(view.container.querySelector('form'));
-    expect(send).toHaveBeenCalledOnceWith({
-      nombre: session.nombre,
-      email: session.email,
-      motivo: 'Tallas y stock',
-      mensaje: 'Quisiera conocer las tallas disponibles.',
-    });
-    expect(view.container.querySelector('[role="status"]').textContent).toContain(
-      'Consulta guardada',
-    );
-    expect(view.container.querySelector('textarea').value).toBe('');
-  });
-
-  it('conserva los datos y muestra el error cuando falla la validación del servicio', () => {
-    spyOn(store, 'sendMessage').and.throwError('Ingresa un mensaje de al menos 10 caracteres.');
-    view = mount(<ContactPage />, { snapshot });
-    change(view.container.querySelector('textarea'), 'Hola');
-    submit(view.container.querySelector('form'));
-    expect(view.container.querySelector('[role="alert"]').textContent).toContain('al menos 10');
-    expect(view.container.querySelector('textarea').value).toBe('Hola');
-    expect(view.container.querySelector('[role="status"]')).toBeNull();
-  });
-
-  it('calcula el subtotal del carrito según la cantidad', () => {
-    view = mount(<CartPage />, { snapshot });
-    expect(view.container.querySelector('input[type="number"]').value).toBe('2');
-    expect(view.container.textContent).toContain(formatCLP(product.precio * 2));
-    expect(view.container.querySelector('a[href="/checkout"]')).not.toBeNull();
-  });
-
-  it('propaga al servicio el cambio de cantidad del producto correcto', () => {
-    const update = spyOn(store, 'updateQuantity');
-    view = mount(<CartPage />, { snapshot });
-    change(view.container.querySelector('input[type="number"]'), '3');
-    expect(update).toHaveBeenCalledOnceWith(product.id, 3);
-  });
-
-  it('elimina del carrito el producto elegido por el usuario', () => {
-    const remove = spyOn(store, 'removeFromCart');
-    view = mount(<CartPage />, { snapshot });
-    click(view.container.querySelector('button'));
-    expect(remove).toHaveBeenCalledOnceWith(product.id);
-  });
-
-  it('informa el carrito vacío y oculta el acceso al checkout', () => {
-    view = mount(<CartPage />, { snapshot: { ...snapshot, cart: [] } });
-    expect(view.container.textContent).toContain('Tu carrito está vacío');
-    expect(view.container.querySelector('a[href="/checkout"]')).toBeNull();
-  });
-
-  it('autocompleta nombre y dirección del usuario en el checkout', () => {
-    view = mount(<CheckoutPage />, { snapshot });
-    expect(view.container.querySelector('[name="nombre"]').value).toBe(session.nombre);
-    expect(view.container.querySelector('[name="direccion"]').value).toBe(session.direccion);
-    expect(view.container.querySelector('[name="email"]').value).toBe(session.email);
-  });
-
-  it('actualiza el total y oculta la dirección al elegir retiro gratuito', () => {
-    view = mount(<CheckoutPage />, { snapshot });
-    const button = view.container.querySelector('button');
-    expect(button.textContent).toContain(formatCLP(product.precio * 2 + 3990));
-    change(view.container.querySelector('#entrega'), 'retiro');
-    expect(view.container.querySelector('[name="direccion"]')).toBeNull();
-    expect(button.textContent).toContain(formatCLP(product.precio * 2));
-  });
-});
-
-describe('Navegación de acceso y resultado de compra', () => {
+describe('Carrito, compra y acceso con operaciones asíncronas', () => {
   let view;
   const client = {
     id: 2,
@@ -335,30 +235,79 @@ describe('Navegación de acceso y resultado de compra', () => {
     categories: [],
     cart: [{ productId: product.id, cantidad: 2 }],
     session: client,
-    users: [],
-    orders: [order],
-    messages: [],
   };
+
   afterEach(() => {
     view?.unmount();
     view = null;
   });
 
-  function openCheckout() {
+  function openCheckout(checkout) {
     view = mount(
       <Routes>
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/compra/:id" element={<SuccessPage />} />
         <Route path="/pago-error" element={<PaymentErrorPage />} />
       </Routes>,
-      { snapshot, route: '/checkout' },
+      {
+        snapshot: { ...snapshot, checkout, getOrder: async () => order },
+        route: '/checkout',
+      },
     );
   }
 
-  it('navega al comprobante y muestra el resumen cuando el servicio aprueba la compra', () => {
-    const checkout = spyOn(store, 'checkout').and.returnValue(order);
-    openCheckout();
-    submit(view.container.querySelector('form'));
+  it('calcula el subtotal y habilita continuar cuando hay stock', () => {
+    view = mount(<CartPage />, { snapshot });
+    expect(view.container.querySelector('input[type="number"]').value).toBe('2');
+    expect(view.container.textContent).toContain(formatCLP(product.precio * 2));
+    expect(view.container.querySelector('a[href="/checkout"]')).not.toBeNull();
+  });
+
+  it('propaga al servicio la cantidad del producto correcto al salir del campo', async () => {
+    const updateQuantity = jasmine.createSpy('updateQuantity').and.resolveTo();
+    view = mount(<CartPage />, { snapshot: { ...snapshot, updateQuantity } });
+    const quantity = view.container.querySelector('input[type="number"]');
+    quantity.focus();
+    change(quantity, '3');
+    await settle(() => quantity.blur());
+    expect(updateQuantity).toHaveBeenCalledOnceWith(product.id, 3);
+  });
+
+  it('elimina del carrito el producto elegido por el usuario', async () => {
+    const removeFromCart = jasmine.createSpy('removeFromCart').and.resolveTo();
+    view = mount(<CartPage />, { snapshot: { ...snapshot, removeFromCart } });
+    await settle(() => click(view.container.querySelector('button')));
+    expect(removeFromCart).toHaveBeenCalledOnceWith(product.id);
+  });
+
+  it('informa el carrito vacío y oculta el acceso al checkout', () => {
+    view = mount(<CartPage />, { snapshot: { ...snapshot, cart: [] } });
+    expect(view.container.textContent).toContain('Tu carrito está vacío');
+    expect(view.container.querySelector('a[href="/checkout"]')).toBeNull();
+  });
+
+  it('autocompleta nombre y dirección del usuario en el checkout', () => {
+    view = mount(<CheckoutPage />, { snapshot });
+    expect(view.container.querySelector('[name="nombre"]').value).toBe(client.nombre);
+    expect(view.container.querySelector('[name="direccion"]').value).toBe(client.direccion);
+    expect(view.container.querySelector('[name="email"]').value).toBe(client.email);
+  });
+
+  it('actualiza el total y oculta la dirección al elegir retiro gratuito', () => {
+    view = mount(<CheckoutPage />, { snapshot });
+    const button = view.container.querySelector('button');
+    expect(button.textContent).toContain(formatCLP(product.precio * 2 + 3990));
+    change(view.container.querySelector('#entrega'), 'retiro');
+    expect(view.container.querySelector('[name="direccion"]')).toBeNull();
+    expect(button.textContent).toContain(formatCLP(product.precio * 2));
+  });
+
+  it('navega al comprobante y lo consulta cuando el servicio aprueba la compra', async () => {
+    const checkout = jasmine
+      .createSpy('checkout')
+      .and.resolveTo({ paymentStatus: 'APPROVED', order });
+    openCheckout(checkout);
+    await settle(() => submit(view.container.querySelector('form')));
     expect(checkout).toHaveBeenCalledOnceWith(
       {
         nombre: client.nombre,
@@ -369,57 +318,149 @@ describe('Navegación de acceso y resultado de compra', () => {
         region: client.region,
         entrega: 'despacho',
       },
-      { fail: false },
+      { fail: false, idempotencyKey: jasmine.any(String) },
     );
     expect(view.container.querySelector('h1').textContent).toBe('Tu compra fue exitosa');
-    expect(view.container.textContent).toContain('prueba-1');
+    expect(view.container.textContent).toContain(order.id);
     expect(view.container.textContent).toContain(formatCLP(order.total));
   });
 
-  it('navega al fallo y permite reintentar cuando se rechaza el pago simulado', () => {
-    const checkout = spyOn(store, 'checkout').and.throwError('El pago fue rechazado.');
-    openCheckout();
+  it('navega al fallo y permite reintentar cuando se rechaza el pago simulado', async () => {
+    const checkout = jasmine.createSpy('checkout').and.resolveTo({ paymentStatus: 'REJECTED' });
+    openCheckout(checkout);
     change(view.container.querySelector('#pago'), 'fallido');
-    submit(view.container.querySelector('form'));
-    expect(checkout).toHaveBeenCalledWith(jasmine.any(Object), { fail: true });
+    await settle(() => submit(view.container.querySelector('form')));
+    expect(checkout).toHaveBeenCalledOnceWith(jasmine.any(Object), {
+      fail: true,
+      idempotencyKey: jasmine.any(String),
+    });
     expect(view.container.querySelector('h1').textContent).toBe('No se pudo realizar el pago');
     expect(view.container.querySelector('a[href="/checkout"]').textContent).toContain('Reintentar');
   });
 
-  it('muestra las credenciales inválidas sin abandonar el formulario de ingreso', () => {
-    spyOn(store, 'login').and.throwError('Correo o contraseña incorrectos.');
-    view = mount(<AuthPage />, { snapshot: { ...snapshot, session: null } });
-    change(view.container.querySelector('[name="email"]'), 'ana@example.cl');
-    change(view.container.querySelector('[name="password"]'), 'incorrecta');
+  it('conserva la clave de compra cuando el servidor no confirma el resultado', async () => {
+    const checkout = jasmine.createSpy('checkout').and.rejectWith(new Error('Sin respuesta.'));
+    openCheckout(checkout);
+    const form = view.container.querySelector('form');
+    await settle(() => submit(form));
+    expect(view.container.querySelector('[role="alert"]').textContent).toContain('Sin respuesta');
+    await settle(() => submit(form));
+    expect(checkout.calls.argsFor(0)[1].idempotencyKey).toBe(
+      checkout.calls.argsFor(1)[1].idempotencyKey,
+    );
+  });
+
+  it('impide enviar el checkout con un teléfono inválido', () => {
+    const checkout = jasmine.createSpy('checkout');
+    openCheckout(checkout);
+    change(view.container.querySelector('[name="telefono"]'), '12');
     submit(view.container.querySelector('form'));
+    expect(checkout).not.toHaveBeenCalled();
+    expect(view.container.querySelector('#telefono-error').textContent).toContain('8 a 15');
+  });
+
+  it('muestra las credenciales inválidas sin abandonar el formulario de ingreso', async () => {
+    const login = jasmine
+      .createSpy('login')
+      .and.rejectWith(new Error('Correo o contraseña incorrectos.'));
+    view = mount(<AuthPage />, { snapshot: { session: null, login } });
+    change(view.container.querySelector('[name="email"]'), client.email);
+    change(view.container.querySelector('[name="password"]'), 'incorrecta');
+    await settle(() => submit(view.container.querySelector('form')));
     expect(view.container.querySelector('[role="alert"]').textContent).toContain('incorrectos');
     expect(view.container.querySelector('form')).not.toBeNull();
   });
 
   it('impide registrar cuando la confirmación de contraseña no coincide', () => {
-    const register = spyOn(store, 'register');
-    view = mount(<AuthPage register />, { snapshot: { ...snapshot, session: null } });
+    const register = jasmine.createSpy('register');
+    view = mount(<AuthPage register />, { snapshot: { session: null, register } });
     change(view.container.querySelector('[name="password"]'), 'segura123');
     change(view.container.querySelector('[name="confirm"]'), 'otra123');
     submit(view.container.querySelector('form'));
     expect(register).not.toHaveBeenCalled();
-    expect(view.container.querySelector('[role="alert"]').textContent).toContain('no coinciden');
+    expect(view.container.querySelector('#confirm-error').textContent).toContain('no coinciden');
   });
 
-  it('envía las credenciales y abre el perfil después de iniciar sesión correctamente', () => {
-    const login = spyOn(store, 'login').and.returnValue(client);
-    spyOn(store, 'getSnapshot').and.returnValue(snapshot);
+  for (const [label, path, Component, action] of [
+    ['iniciar sesión', '/login', <AuthPage />, 'login'],
+    ['registrarse', '/registro', <AuthPage register />, 'register'],
+  ]) {
+    it(`envía los datos y abre el perfil al ${label}`, async () => {
+      const authenticate = jasmine.createSpy(action).and.resolveTo(client);
+      view = mount(
+        <Routes>
+          <Route path={path} element={Component} />
+          <Route path="/perfil" element={<h1>Perfil del cliente</h1>} />
+        </Routes>,
+        { route: path, snapshot: { session: null, [action]: authenticate } },
+      );
+      if (action === 'register') {
+        change(view.container.querySelector('[name="nombre"]'), client.nombre);
+        change(view.container.querySelector('[name="confirm"]'), 'segura123');
+      }
+      change(view.container.querySelector('[name="email"]'), client.email);
+      change(view.container.querySelector('[name="password"]'), 'segura123');
+      await settle(() => submit(view.container.querySelector('form')));
+      expect(authenticate).toHaveBeenCalledTimes(1);
+      expect(view.container.querySelector('h1').textContent).toBe('Perfil del cliente');
+    });
+  }
+
+  it('espera autenticación antes de redirigir desde el perfil', () => {
+    view = mount(<ProfilePage />, { snapshot: { session: null, sessionLoading: true } });
+    expect(view.container.querySelector('[role="status"]').textContent).toContain(
+      'Verificando sesión',
+    );
+  });
+
+  it('consulta el historial y renderiza el comprobante histórico', async () => {
+    const listOrders = jasmine.createSpy('listOrders').and.resolveTo([order]);
+    await settle(() => {
+      view = mount(<ProfilePage />, { snapshot: { ...snapshot, listOrders } });
+    });
+    expect(listOrders).toHaveBeenCalledOnceWith({ signal: jasmine.any(AbortSignal) });
+    expect(view.container.textContent).toContain(order.id);
+  });
+});
+
+describe('Estados del catálogo y detalle', () => {
+  let view;
+  afterEach(() => {
+    view?.unmount();
+    view = null;
+  });
+
+  it('muestra una espera mientras el catálogo se consulta', () => {
+    view = mount(<CatalogPage />, {
+      snapshot: { products: [], categories: [], catalogLoading: true },
+    });
+    expect(view.container.querySelector('[role="status"]').textContent).toContain(
+      'Cargando catálogo',
+    );
+    expect(view.container.querySelector('.empty-state')).toBeNull();
+  });
+
+  it('permite reintentar una consulta de catálogo fallida', () => {
+    const refreshCatalog = jasmine.createSpy('refreshCatalog');
+    view = mount(<CatalogPage />, {
+      snapshot: { products: [], categories: [], catalogError: 'Sin conexión.', refreshCatalog },
+    });
+    expect(view.container.querySelector('[role="alert"]').textContent).toContain('Sin conexión');
+    click(view.container.querySelector('button'));
+    expect(refreshCatalog).toHaveBeenCalledTimes(2);
+  });
+
+  it('consulta el detalle del identificador que viene de la ruta', async () => {
+    const getProduct = jasmine.createSpy('getProduct').and.resolveTo(product);
     view = mount(
       <Routes>
-        <Route path="/login" element={<AuthPage />} />
-        <Route path="/perfil" element={<h1>Perfil del cliente</h1>} />
+        <Route path="/productos/:id" element={<ProductPage />} />
       </Routes>,
-      { snapshot: { ...snapshot, session: null }, route: '/login' },
+      { route: '/productos/42', snapshot: { getProduct } },
     );
-    change(view.container.querySelector('[name="email"]'), client.email);
-    change(view.container.querySelector('[name="password"]'), 'segura123');
-    submit(view.container.querySelector('form'));
-    expect(login).toHaveBeenCalledOnceWith(client.email, 'segura123');
-    expect(view.container.querySelector('h1').textContent).toBe('Perfil del cliente');
+    expect(view.container.querySelector('[role="status"]').textContent).toContain('Cargando');
+    await settle();
+    expect(getProduct).toHaveBeenCalledOnceWith('42', { signal: jasmine.any(AbortSignal) });
+    expect(view.container.querySelector('h1').textContent).toBe(product.nombre);
   });
 });

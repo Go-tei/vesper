@@ -1,20 +1,3 @@
-const baseUsers = [
-  {
-    id: 1,
-    nombre: 'Administrador Vesper',
-    email: 'admin@vesper.cl',
-    password: 'admin123',
-    role: 'admin',
-  },
-  {
-    id: 2,
-    nombre: 'Usuario Demo',
-    email: 'usuario@vesper.cl',
-    password: 'user123',
-    role: 'usuario',
-  },
-];
-
 const baseProducts = [
   {
     id: 1,
@@ -123,14 +106,6 @@ const baseProducts = [
   },
 ];
 
-// Credenciales únicamente para la demostración académica local; no usar en producción.
-export const DEFAULT_USERS = baseUsers.map((user) => ({
-  ...user,
-  telefono: '',
-  direccion: '',
-  comuna: '',
-  region: '',
-}));
 export const DEFAULT_CATEGORIES = [
   { id: 1, nombre: 'Polera' },
   { id: 2, nombre: 'Polerón' },

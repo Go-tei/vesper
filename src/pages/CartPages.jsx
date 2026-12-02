@@ -1,121 +1,234 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
-import { store, formatCLP, priceFor } from '../services/store';
+import { useAsyncResource } from '../context/useAsyncResource';
+import { formatCLP, priceFor } from '../services/store';
+import { addressAutocomplete, validEmail, validName, validPhone } from '../services/validation';
 import { PageTitle } from '../components/Layout';
 import Field from '../components/Field';
 import Feedback from '../components/Feedback';
+import LoadState from '../components/LoadState';
+
+const shippingCost = 3990;
+
 export function cartLines(cart, products) {
-  return cart
-    .map((item) => ({ ...item, product: products.find((p) => p.id === item.productId) }))
-    .filter((item) => item.product);
+  return cart.map((item) => {
+    const product = products.find((entry) => String(entry.id) === String(item.productId));
+    const precioUnitario = item.precioUnitario ?? (product ? priceFor(product) : 0);
+    return {
+      ...item,
+      product: product || { id: item.productId, nombre: `Producto #${item.productId}`, stock: 0 },
+      precioUnitario,
+      subtotal: item.subtotal ?? precioUnitario * item.cantidad,
+      disponible: item.disponible ?? Boolean(product && product.stock >= item.cantidad),
+    };
+  });
 }
+
+function QuantityInput({ product, cantidad, busy, onSave }) {
+  const [draft, setDraft] = useState(null);
+  return (
+    <input
+      className="form-control qty-control"
+      type="number"
+      aria-label={`Cantidad de ${product.nombre}`}
+      min="1"
+      max={Math.min(20, product.stock)}
+      value={draft ?? cantidad}
+      disabled={busy || !product.stock}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => {
+        if (draft !== null && Number(draft) !== cantidad) void onSave(Number(draft));
+        setDraft(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') event.currentTarget.blur();
+      }}
+    />
+  );
+}
+
+function cartState(shop) {
+  return {
+    loading: shop.sessionLoading || shop.cartLoading || shop.catalogLoading,
+    loadError: shop.sessionError || shop.cartError || shop.catalogError,
+    retry: shop.sessionError
+      ? shop.restoreSession
+      : shop.cartError
+        ? shop.loadCart
+        : shop.refreshCatalog,
+  };
+}
+
 export function CartPage() {
-  const { cart, products } = useShop();
+  const shop = useShop();
+  const { cart, products, updateQuantity, removeFromCart, guestMergeError, retryGuestMerge } = shop;
+  const { loading, loadError, retry } = cartState(shop);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const lines = cartLines(cart, products);
-  const total = lines.reduce((s, i) => s + priceFor(i.product) * i.cantidad, 0);
-  function change(id, quantity) {
+  const total = lines.reduce((sum, item) => sum + item.subtotal, 0);
+
+  async function change(operation) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
     try {
-      store.updateQuantity(id, quantity);
-      setError('');
-    } catch (e) {
-      setError(e.message);
+      await operation();
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
     }
   }
   return (
     <section className="container">
       <PageTitle eyebrow="01 / TU SELECCIÓN" title="Carrito" />
       <Feedback message={error} />
-      {!lines.length ? (
-        <div className="empty-state">
-          Tu carrito está vacío. <Link to="/productos">Explorar el catálogo</Link>
-        </div>
-      ) : (
-        <div className="row g-4">
-          <div className="col-lg-8">
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th>Producto</th>
-                    <th>Precio</th>
-                    <th>Cantidad</th>
-                    <th>Subtotal</th>
-                    <th>
-                      <span className="visually-hidden">Acciones</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lines.map(({ product, cantidad }) => (
-                    <tr key={product.id}>
-                      <td>
-                        <Link className="cart-product" to={`/productos/${product.id}`}>
-                          <img src={product.imagen} alt="" />
-                          <strong>{product.nombre}</strong>
-                        </Link>
-                      </td>
-                      <td>{formatCLP(priceFor(product))}</td>
-                      <td>
-                        <input
-                          className="form-control qty-control"
-                          type="number"
-                          aria-label={`Cantidad de ${product.nombre}`}
-                          min="1"
-                          max={Math.min(20, product.stock)}
-                          value={cantidad}
-                          onChange={(e) => change(product.id, Number(e.target.value))}
-                        />
-                      </td>
-                      <td>{formatCLP(priceFor(product) * cantidad)}</td>
-                      <td>
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          aria-label={`Quitar ${product.nombre}`}
-                          onClick={() => store.removeFromCart(product.id)}
-                        >
-                          Quitar
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <Link className="d-inline-block mt-3" to="/productos">
-              ← Seguir explorando
-            </Link>
-          </div>
-          <aside className="col-lg-4">
-            <div className="panel cart-summary">
-              <h2 className="h4">Resumen</h2>
-              <p className="d-flex justify-content-between">
-                <span>Subtotal</span>
-                <strong>{formatCLP(total)}</strong>
-              </p>
-              <p className="small">El despacho se calcula en el siguiente paso.</p>
-              <Link className="btn btn-vesper w-100" to="/checkout">
-                Continuar al checkout
-              </Link>
-            </div>
-          </aside>
+      <LoadState loading={loading} error={loadError} retry={retry} label="Cargando carrito…" />
+      {guestMergeError && (
+        <div className="mb-3">
+          <Feedback message={guestMergeError} />
+          <button
+            className="btn btn-outline-dark"
+            type="button"
+            disabled={loading}
+            onClick={retryGuestMerge}
+          >
+            Reintentar incorporar carrito
+          </button>
         </div>
       )}
+      {!loading &&
+        !loadError &&
+        (!lines.length ? (
+          <div className="empty-state">
+            Tu carrito está vacío. <Link to="/productos">Explorar el catálogo</Link>
+          </div>
+        ) : (
+          <div className="row g-4">
+            <div className="col-lg-8">
+              <div className="table-responsive">
+                <table className="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Precio</th>
+                      <th>Cantidad</th>
+                      <th>Subtotal</th>
+                      <th>
+                        <span className="visually-hidden">Acciones</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lines.map(({ product, cantidad, disponible, precioUnitario, subtotal }) => (
+                      <tr key={product.id}>
+                        <td>
+                          <Link className="cart-product" to={`/productos/${product.id}`}>
+                            {product.imagen && <img src={product.imagen} alt="" />}
+                            <strong>{product.nombre}</strong>
+                          </Link>
+                          {!disponible && (
+                            <p className="small mb-0">Cantidad sin stock disponible.</p>
+                          )}
+                        </td>
+                        <td>{formatCLP(precioUnitario)}</td>
+                        <td>
+                          <QuantityInput
+                            product={product}
+                            cantidad={cantidad}
+                            busy={busy}
+                            onSave={(quantity) =>
+                              change(() => updateQuantity(product.id, quantity))
+                            }
+                          />
+                        </td>
+                        <td>{formatCLP(subtotal)}</td>
+                        <td>
+                          <button
+                            className="btn btn-sm btn-outline-danger"
+                            aria-label={`Quitar ${product.nombre}`}
+                            disabled={busy}
+                            onClick={() => change(() => removeFromCart(product.id))}
+                          >
+                            Quitar
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Link className="d-inline-block mt-3" to="/productos">
+                ← Seguir explorando
+              </Link>
+            </div>
+            <aside className="col-lg-4">
+              <div className="panel cart-summary">
+                <h2 className="h4">Resumen</h2>
+                <p className="d-flex justify-content-between">
+                  <span>Subtotal</span>
+                  <strong>{formatCLP(total)}</strong>
+                </p>
+                <p className="small">El despacho se calcula en el siguiente paso.</p>
+                {lines.every((line) => line.disponible) && (
+                  <Link className="btn btn-vesper w-100" to="/checkout">
+                    Continuar al checkout
+                  </Link>
+                )}
+              </div>
+            </aside>
+          </div>
+        ))}
     </section>
   );
 }
 export function CheckoutPage() {
-  const { session, cart, products } = useShop();
+  const shop = useShop();
+  const { loading, loadError, retry } = cartState(shop);
+  if (loading || loadError)
+    return (
+      <section className="container">
+        <PageTitle title="Checkout" />
+        <LoadState loading={loading} error={loadError} retry={retry} label="Cargando pedido…" />
+      </section>
+    );
+  return <CheckoutForm key={shop.session?.id ?? 'guest'} shop={shop} />;
+}
+
+function checkoutKey() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join('-');
+}
+
+function CheckoutForm({ shop }) {
+  const { session, cart, products, checkout, checkoutDraft } = shop;
   const navigate = useNavigate();
   const location = useLocation();
   const [data, setData] = useState(
     () =>
-      location.state?.details || {
+      (location.state?.retry && checkoutDraft) || {
         nombre: session?.nombre || '',
         email: session?.email || '',
         telefono: session?.telefono || '',
-        direccion: session?.direccion || '',
+        direccion: [
+          session?.direccion,
+          session?.numero,
+          session?.departamento && `Depto. ${session.departamento}`,
+        ]
+          .filter(Boolean)
+          .join(' '),
         comuna: session?.comuna || '',
         region: session?.region || '',
         entrega: 'despacho',
@@ -123,25 +236,60 @@ export function CheckoutPage() {
   );
   const [payment, setPayment] = useState('exitoso');
   const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const pending = useRef(null);
   const lines = cartLines(cart, products);
-  const subtotal = lines.reduce((s, i) => s + priceFor(i.product) * i.cantidad, 0);
-  const envio = data.entrega === 'despacho' ? 3990 : 0;
-  function submit(e) {
-    e.preventDefault();
+  const subtotal = lines.reduce((sum, item) => sum + item.subtotal, 0);
+  const envio = data.entrega === 'despacho' ? shippingCost : 0;
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy || pending.current?.submitting || !lines.every((line) => line.disponible)) return;
+
+    const validation = {};
+    if (!validName(data.nombre)) validation.nombre = 'Ingresa un nombre de 3 a 100 caracteres.';
+    if (!validEmail(data.email))
+      validation.email = 'Ingresa un correo válido, por ejemplo nombre@correo.cl.';
+    if (!validPhone(data.telefono))
+      validation.telefono = 'Ingresa un teléfono válido con 8 a 15 dígitos.';
+    if (data.entrega === 'despacho') {
+      if (data.direccion.trim().length < 5 || data.direccion.trim().length > 200)
+        validation.direccion = 'Ingresa una dirección de 5 a 200 caracteres.';
+      if (data.comuna.trim().length < 2 || data.comuna.trim().length > 200)
+        validation.comuna = 'Ingresa una comuna de 2 a 200 caracteres.';
+      if (data.region.trim().length < 2 || data.region.trim().length > 200)
+        validation.region = 'Ingresa una región de 2 a 200 caracteres.';
+    }
+
+    setErrors(validation);
+    setError('');
+    if (Object.keys(validation).length) return;
+
+    const signature = JSON.stringify([
+      data,
+      payment,
+      cart.map(({ productId, cantidad }) => [productId, cantidad]),
+    ]);
+    const idempotencyKey =
+      pending.current?.signature === signature ? pending.current.key : checkoutKey();
+    pending.current = { signature, key: idempotencyKey, submitting: true };
     setBusy(true);
     try {
-      const order = store.checkout(data, { fail: payment === 'fallido' });
-      navigate(`/compra/${order.id}`, { replace: true });
-    } catch (err) {
-      if (payment === 'fallido' && err.message.toLowerCase().includes('pago'))
-        navigate('/pago-error', { state: { message: err.message, details: data } });
-      else setError(err.message);
+      const result = await checkout(data, { fail: payment === 'fallido', idempotencyKey });
+      if (result.paymentStatus === 'REJECTED') navigate('/pago-error');
+      else navigate(`/compra/${result.order.id}`, { replace: true });
+      pending.current = null;
+    } catch (failure) {
+      pending.current.submitting = false;
+      setError(failure.message);
     } finally {
       setBusy(false);
     }
   }
-  if (!lines.length) return <Navigate to="/carrito" replace />;
+
+  if (!busy && (!lines.length || !lines.every((line) => line.disponible)))
+    return <Navigate to="/carrito" replace />;
   return (
     <section className="container">
       <PageTitle eyebrow="02 / ENTREGA Y PAGO" title="Checkout">
@@ -164,6 +312,7 @@ export function CheckoutPage() {
                     label={label}
                     type={type}
                     value={data[name]}
+                    error={errors[name]}
                     onChange={(e) => setData({ ...data, [name]: e.target.value })}
                     autoComplete={name === 'nombre' ? 'name' : name === 'email' ? 'email' : 'tel'}
                     required
@@ -181,7 +330,7 @@ export function CheckoutPage() {
               value={data.entrega}
               onChange={(e) => setData({ ...data, entrega: e.target.value })}
             >
-              <option value="despacho">Despacho a domicilio — {formatCLP(3990)}</option>
+              <option value="despacho">Despacho a domicilio — {formatCLP(shippingCost)}</option>
               <option value="retiro">Retiro en Santiago — gratis</option>
             </select>
             {data.entrega === 'despacho' ? (
@@ -196,6 +345,8 @@ export function CheckoutPage() {
                       name={name}
                       label={label}
                       value={data[name]}
+                      error={errors[name]}
+                      autoComplete={addressAutocomplete[name]}
                       onChange={(e) => setData({ ...data, [name]: e.target.value })}
                       required
                     />
@@ -222,7 +373,9 @@ export function CheckoutPage() {
               <option value="fallido">Pago rechazado</option>
             </select>
             <button className="btn btn-vesper w-100" disabled={busy}>
-              Confirmar compra simulada · {formatCLP(subtotal + envio)}
+              {busy
+                ? 'Procesando compra…'
+                : `Confirmar compra simulada · ${formatCLP(subtotal + envio)}`}
             </button>
           </form>
         </div>
@@ -234,7 +387,7 @@ export function CheckoutPage() {
                 <span>
                   {i.product.nombre} × {i.cantidad}
                 </span>
-                <strong>{formatCLP(priceFor(i.product) * i.cantidad)}</strong>
+                <strong>{formatCLP(i.subtotal)}</strong>
               </p>
             ))}
             <hr />
@@ -279,7 +432,7 @@ export function Receipt({ order }) {
                 <td>{item.nombre}</td>
                 <td>{item.cantidad}</td>
                 <td>{formatCLP(item.precio)}</td>
-                <td>{formatCLP(item.precio * item.cantidad)}</td>
+                <td>{formatCLP(item.subtotal ?? item.precio * item.cantidad)}</td>
               </tr>
             ))}
           </tbody>
@@ -297,8 +450,24 @@ export function Receipt({ order }) {
 }
 export function SuccessPage() {
   const { id } = useParams();
-  const { orders } = useShop();
-  const order = orders.find((o) => String(o.id) === id);
+  const { getOrder, sessionLoading, sessionError, restoreSession } = useShop();
+  const load = useCallback((options) => getOrder(id, options), [getOrder, id]);
+  const resource = useAsyncResource(sessionLoading ? null : load);
+  const order = resource.data;
+  const error = sessionError || (resource.error?.status !== 404 && resource.error);
+  const loading = sessionLoading || resource.loading;
+  if (!order && (loading || error))
+    return (
+      <section className="container">
+        <PageTitle title="Comprobante de compra" />
+        <LoadState
+          loading={loading}
+          error={error}
+          retry={sessionError ? restoreSession : resource.retry}
+          label="Cargando comprobante…"
+        />
+      </section>
+    );
   return (
     <section className="container">
       <PageTitle
@@ -307,7 +476,7 @@ export function SuccessPage() {
       >
         {order
           ? 'Tu selección ya tiene una nueva historia.'
-          : 'Este comprobante no está guardado en este navegador.'}
+          : 'El comprobante no existe o no tienes acceso a él.'}
       </PageTitle>
       {order && <Receipt order={order} />}
       <Link className="btn btn-vesper mt-4" to="/productos">
@@ -322,14 +491,13 @@ export function SuccessPage() {
   );
 }
 export function PaymentErrorPage() {
-  const location = useLocation();
   return (
     <section className="container">
       <PageTitle eyebrow="PAGO NO COMPLETADO" title="No se pudo realizar el pago">
-        La simulación fue rechazada. Tus productos siguen en el carrito y no se generó ningún pedido
-        ni cobro.
+        La simulación fue rechazada. Tus productos siguen en el carrito. Puedes revisar los datos y
+        volver a intentar.
       </PageTitle>
-      <Link className="btn btn-vesper" to="/checkout" state={{ details: location.state?.details }}>
+      <Link className="btn btn-vesper" to="/checkout" state={{ retry: true }}>
         Reintentar pago
       </Link>
       <Link className="btn btn-outline-dark ms-2" to="/carrito">

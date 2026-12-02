@@ -1,16 +1,31 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
-import { store, formatCLP, priceFor } from '../services/store';
+import { formatCLP, priceFor } from '../services/store';
+import { useAsyncResource } from '../context/useAsyncResource';
+import LoadState from '../components/LoadState';
 import Feedback from '../components/Feedback';
 import { PageTitle } from '../components/Layout';
 export default function ProductPage() {
   const { id } = useParams();
-  const { products } = useShop();
-  const product = products.find((p) => String(p.id) === id);
+  const { getProduct, addToCart, sessionLoading, cartLoading } = useShop();
+  const load = useCallback((options) => getProduct(id, options), [getProduct, id]);
+  const {
+    data: product,
+    loading,
+    error: loadError,
+    retry,
+  } = useAsyncResource(/^\d+$/.test(id) ? load : null);
+  const [busy, setBusy] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  if (loading || (loadError && loadError.status !== 404))
+    return (
+      <section className="container py-5">
+        <LoadState loading={loading} error={loadError} retry={retry} label="Cargando producto…" />
+      </section>
+    );
   if (!product)
     return (
       <div className="container">
@@ -41,15 +56,19 @@ export default function ProductPage() {
           </p>
           <p>{product.stock > 0 ? `${product.stock} unidades disponibles` : 'Producto agotado'}</p>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
+              if (busy) return;
+              setBusy(true);
               try {
-                store.addToCart(product.id, Number(quantity));
+                await addToCart(product.id, Number(quantity), product);
                 setMessage('Producto agregado al carrito.');
                 setError('');
               } catch (err) {
                 setError(err.message);
                 setMessage('');
+              } finally {
+                setBusy(false);
               }
             }}
           >
@@ -66,7 +85,10 @@ export default function ProductPage() {
               onChange={(e) => setQuantity(e.target.value)}
               required
             />
-            <button className="btn btn-vesper mb-3" disabled={product.stock <= 0}>
+            <button
+              className="btn btn-vesper mb-3"
+              disabled={busy || sessionLoading || cartLoading || product.stock <= 0}
+            >
               Agregar al carrito
             </button>
           </form>

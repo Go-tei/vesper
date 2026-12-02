@@ -21,8 +21,8 @@ export default function App() {
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<ArticlePage />} />
         <Route path="/contacto" element={<ContactPage />} />
-        <Route path="/login" element={<AuthPage />} />
-        <Route path="/registro" element={<AuthPage register />} />
+        <Route path="/login" element={<AuthPage key="login" />} />
+        <Route path="/registro" element={<AuthPage key="register" register />} />
         <Route path="/perfil" element={<ProfilePage />} />
         <Route path="/carrito" element={<CartPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
