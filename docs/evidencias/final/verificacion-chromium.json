@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-02",
+  "browser": "156.0.8078.79",
+  "environment": "Vite, Spring Boot Java 21 y PostgreSQL 17 locales",
+  "viewportUnits": "CSS pixels",
+  "checks": [
+    {
+      "label": "Actuator conectado a PostgreSQL",
+      "okay": true
+    },
+    {
+      "label": "OpenAPI público con esquema Bearer",
+      "okay": true,
+      "detail": {
+        "routes": 27
+      }
+    },
+    {
+      "label": "Archivo MP4 servido en la ruta declarada",
+      "okay": true
+    },
+    {
+      "label": "Portada a 1440 px",
+      "okay": true,
+      "detail": {
+        "width": 1440,
+        "scroll": 1440
+      }
+    },
+    {
+      "label": "Portada a 390 px",
+      "okay": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "label": "Catálogo con búsqueda a 390 px",
+      "okay": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "label": "Validación visible en registro vacío",
+      "okay": true
+    },
+    {
+      "label": "Registro crea sesión de cliente",
+      "okay": true
+    },
+    {
+      "label": "Recarga restaura cliente con cookie HttpOnly de origen propio",
+      "okay": true
+    },
+    {
+      "label": "Interfaz administrativa rechaza el rol cliente",
+      "okay": true
+    },
+    {
+      "label": "Detalle y mutación de carrito consumen la API",
+      "okay": true
+    },
+    {
+      "label": "Carrito de la cuenta en un segundo navegador a 768 px",
+      "okay": true,
+      "detail": {
+        "width": 768,
+        "scroll": 768
+      }
+    },
+    {
+      "label": "Checkout a 390 px",
+      "okay": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "label": "Pago rechazado conserva carrito e inventario",
+      "okay": true
+    },
+    {
+      "label": "Compra aprobada genera comprobante y rebaja una unidad",
+      "okay": true
+    },
+    {
+      "label": "Historial y carrito vaciado persisten en otro navegador",
+      "okay": true
+    },
+    {
+      "label": "Recibo de cliente no accesible a visitante",
+      "okay": true
+    },
+    {
+      "label": "Comprobante invitado protegido con cookie HttpOnly tras recarga",
+      "okay": true
+    },
+    {
+      "label": "Comprobante invitado inaccesible desde un contexto sin cookie",
+      "okay": true
+    },
+    {
+      "label": "Resumen administrativo a 390 px",
+      "okay": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "label": "Cerrar sesión vuelve a proteger el perfil",
+      "okay": true
+    },
+    {
+      "label": "Sin excepciones JavaScript de la aplicación",
+      "okay": true
+    }
+  ],
+  "pageErrors": []
+}

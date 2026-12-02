@@ -1,325 +1,400 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><title>VESPER · cobertura-testing</title><style>@page {size:A4;margin:18mm 15mm}body{font:10pt/1.5 Arial,sans-serif;color:#202020}h1{font-size:23pt;border-bottom:3px solid #a4141d;padding-bottom:12px}h2{font-size:15pt;margin-top:24px;break-after:avoid}h3{font-size:12pt;break-after:avoid}table{border-collapse:collapse;width:100%;font-size:8pt;margin:12px 0}th,td{border:1px solid #ccc;text-align:left;padding:6px;vertical-align:top;overflow-wrap:anywhere}th{background:#efede9}tr{break-inside:avoid}pre{white-space:pre-wrap;background:#efede9;padding:12px;font-size:8pt;overflow-wrap:anywhere}code{font-size:.9em;overflow-wrap:anywhere}a{color:#8a1520}p,li{orphans:3;widows:3}</style></head><body><h1>Cobertura y proceso de testing — VESPER, entrega 2</h1>
-<h2>Resultado observado</h2>
-<p>Ejecución del <strong>5 de noviembre de 2026</strong>, mediante <code>npm test</code>: <strong>56 pruebas ejecutadas, 56 aprobadas, 0 fallidas</strong>. Se ejecutaron con Karma 6.4.4 y Jasmine en Chromium Headless 155, sobre Linux y Node.js 24.22.1. Este resultado corresponde al código comprobado en esta entrega; cambios posteriores requieren una nueva ejecución.</p>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es-CL" xml:lang="es-CL">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>VESPER · cobertura-testing</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
+</style>
+  <style type="text/css">:root {
+color-scheme: light;
+--ink: #182230;
+--subtle: #3e4d61;
+--hairline: #cbd5e1;
+--muted: #f1f5f9;
+--accent: #6d2841;
+}
+* { box-sizing: border-box; }
+html { background: white; font-family: "Noto Sans", "DejaVu Sans", sans-serif; }
+body { margin: 32px auto; padding: 0 28px; max-width: 1060px; color: var(--ink); line-height: 1.48; }
+h1, h2, h3 { line-height: 1.19; break-after: avoid; }
+h1 { border-top: 5px solid var(--accent); padding-top: 16px; margin: 0 0 18px; color: #172133; font-size: 30px; }
+h2 { font-size: 21px; border-bottom: 1px solid var(--hairline); padding-bottom: 5px; margin-top: 25px; }
+h3 { font-size: 16px; }
+p, li, td, th { overflow-wrap: anywhere; }
+p, ul, ol { margin-block: 9px 12px; }
+li { margin-block: 4px; }
+a { color: #174679; }
+table { width: 100%; border: 1px solid var(--hairline); border-collapse: collapse; margin-block: 12px 16px; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { padding: 7px 8px; border: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+th { color: #132036; background: #e8eff8; }
+tbody tr:nth-child(even) { background: #f8fafc; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: .9em; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 9px 11px; background: var(--muted); border-radius: 4px; break-inside: avoid; color: var(--ink); }
+figure { margin: 16px 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 380px; margin: 0 auto; }
+figcaption { color: var(--subtle); font-size: 10px; }
+@media print {
+body { margin: 0; padding: 0; max-width: none; font-size: 10pt; }
+h1 { font-size: 22pt; }
+h2 { font-size: 15pt; }
+h3 { font-size: 12pt; }
+table { font-size: 8.5pt; }
+p { orphans: 2; widows: 2; }
+figure img { max-height: 107mm; }
+}
+</style>
+</head>
+<body>
+<h1 id="vesper--cobertura-y-proceso-de-testing">VESPER — Cobertura y
+proceso de testing</h1>
+<p>La entrega final verifica la interfaz React con Jasmine y Karma, las
+capas de Spring con JUnit 5 y Mockito y la integración con PostgreSQL
+aislado. La evidencia de la entrega parcial queda en el historial y
+junto a los archivos históricos de <code>docs/evidencias/</code>. Los
+resultados actuales se reportan por entorno.</p>
+<h2 id="resultados-de-la-versión-final">Resultados de la versión
+final</h2>
+<!-- RESULTADOS_FINAL_INICIO -->
+
+<p>Fecha de ejecución <strong>2 de diciembre de 2026</strong>. El
+backend operó con Java 21 y PostgreSQL 17 aislado. El frontend se
+ejecutó con Karma 6.4.4, Jasmine y Chromium Headless 156.</p>
 <table>
 <thead>
-<tr>
-<th>Archivo de pruebas</th>
-<th align="right">Casos</th>
-<th>Alcance</th>
+<tr class="header">
+<th>Comprobación</th>
+<th>Resultado obtenido</th>
+<th>Evidencia</th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code>tests/components.spec.jsx</code></td>
-<td align="right">32</td>
-<td>Props, renderizado, estado, DOM, filtros, formularios, carrito, checkout, resultados de pago y acceso</td>
+<tbody>
+<tr class="odd">
+<td>Frontend <code>npm test</code></td>
+<td><strong>76 aprobadas, 0 fallidas</strong>, incluidas las pruebas de
+DOM, sesión, llamadas HTTP, tienda y administración.</td>
+<td><a href="evidencias/final/jasmine-karma-resumen.txt">Salida
+Karma</a></td>
 </tr>
-<tr>
-<td><code>tests/admin.spec.jsx</code></td>
-<td align="right">7</td>
-<td>Guardas de administración, navegación, creación de productos y CRUD de categorías</td>
+<tr class="even">
+<td>Frontend <code>npm run build</code></td>
+<td>Compilación Vite exitosa.</td>
+<td><a href="evidencias/final/vite-build.txt">Salida Vite</a>.</td>
 </tr>
-<tr>
-<td><code>tests/store.spec.js</code></td>
-<td align="right">17</td>
-<td>Persistencia, migración, autenticación, CRUD, stock, validación y atomicidad de compras</td>
+<tr class="odd">
+<td>Backend <code>./mvnw clean package</code></td>
+<td><strong>29 aprobadas, 0 fallidas, 0 errores, 0 omitidas</strong>. 17
+casos de integración PostgreSQL y 12 unitarios.</td>
+<td><a href="evidencias/final/maven-resumen.txt">Salida Maven</a></td>
 </tr>
-<tr>
-<td><strong>Total</strong></td>
-<td align="right"><strong>56</strong></td>
-<td><strong>Todos aprobados</strong></td>
+<tr class="even">
+<td>Empaquetado backend</td>
+<td>El primer reporte JaCoCo se interrumpió por falta temporal de
+espacio después de las pruebas. <code>./mvnw -DskipTests package</code>
+recuperó sus datos, generó los informes y empaquetó el JAR.</td>
+<td><code>target/site/jacoco/</code> y
+<code>target/vesper-backend.jar</code>.</td>
 </tr>
-</tbody></table>
-<p>Resumen de la salida real:</p>
-<pre><code class="language-text">TOTAL: 56 SUCCESS
-Statements   : 69.09% ( 494/715 )
-Branches     : 68.77% ( 392/570 )
-Functions    : 66.42% ( 182/274 )
-Lines        : 70.6% ( 442/626 )
-</code></pre>
-<h2>Cobertura instrumental</h2>
-<p>La instrumentación Babel/Istanbul incluye <strong>todos los módulos JavaScript/JSX de <code>src</code></strong>, aunque no tengan pruebas directas. <code>tests/index.js</code> los incorpora explícitamente al denominador. Se excluye únicamente <code>src/main.jsx</code>, que monta la raíz de React, además de CSS, imágenes, dependencias y los propios tests. Cargar un módulo de datos ejecuta sus declaraciones; una cobertura alta en esos archivos no implica que sus contenidos hayan sido revisados semánticamente.</p>
+</tbody>
+</table>
+<h3 id="cobertura-instrumental">Cobertura instrumental</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Métrica</th>
-<th align="right">Elementos cubiertos / total</th>
-<th align="right">Cobertura</th>
+<th>Frontend · Istanbul</th>
+<th>Backend · JaCoCo</th>
 </tr>
 </thead>
-<tbody><tr>
-<td>Sentencias</td>
-<td align="right">494 / 715</td>
-<td align="right">69.09 %</td>
+<tbody>
+<tr class="odd">
+<td>Sentencias / instrucciones</td>
+<td>80,75% (839/1039)</td>
+<td>87,92% (4869/5538)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ramas</td>
-<td align="right">392 / 570</td>
-<td align="right">68.77 %</td>
+<td>75,74% (759/1002)</td>
+<td>67,96% (246/362)</td>
 </tr>
-<tr>
-<td>Funciones</td>
-<td align="right">182 / 274</td>
-<td align="right">66.42 %</td>
+<tr class="odd">
+<td>Funciones / métodos</td>
+<td>80,75% (277/343)</td>
+<td>84,48% (294/348)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Líneas</td>
-<td align="right">442 / 626</td>
-<td align="right">70.6 %</td>
+<td>82,52% (746/904)</td>
+<td>88,40% (899/1017)</td>
 </tr>
-</tbody></table>
-<p>Los porcentajes de sentencias, ramas, funciones y líneas miden cosas distintas. Una línea JSX puede contener varias decisiones y callbacks, por lo que no debe equipararse el porcentaje de líneas con una validación completa de la aplicación.</p>
+</tbody>
+</table>
+<p>Las métricas a ambos lados de cada fila usan los criterios del
+instrumentador correspondiente.</p>
+<h3 id="casos-backend-ejecutados">Casos backend ejecutados</h3>
 <table>
 <thead>
-<tr>
-<th>Módulo</th>
-<th align="right">Sentencias</th>
-<th align="right">Ramas</th>
-<th align="right">Líneas</th>
+<tr class="header">
+<th>Suite</th>
+<th style="text-align: right;">Resultado</th>
+<th>Comprobación</th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code>src/App.jsx</code></td>
-<td align="right">0 %</td>
-<td align="right">No aplica</td>
-<td align="right">0 %</td>
+<tbody>
+<tr class="odd">
+<td><code>AuthServiceTest</code> y <code>JwtTokensTest</code></td>
+<td style="text-align: right;">5/5</td>
+<td>Claims, firmas incorrectas, expiración, rol efectivo y credenciales
+inválidas.</td>
 </tr>
-<tr>
-<td><code>src/components/Feedback.jsx</code></td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
+<tr class="even">
+<td><code>AuthIntegrationTest</code></td>
+<td style="text-align: right;">5/5</td>
+<td>BCrypt, correo único, login, renovación y revocación, titularidad,
+CSRF y CRUD de cuentas.</td>
 </tr>
-<tr>
-<td><code>src/components/Field.jsx</code></td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
+<tr class="odd">
+<td><code>CatalogServiceTest</code> y <code>ProductTest</code></td>
+<td style="text-align: right;">4/4</td>
+<td>Filtros, nombre de categoría, dinero y stock.</td>
 </tr>
-<tr>
-<td><code>src/components/Layout.jsx</code></td>
-<td align="right">7.69 %</td>
-<td align="right">18.18 %</td>
-<td align="right">7.69 %</td>
+<tr class="even">
+<td><code>CatalogContactIntegrationTest</code></td>
+<td style="text-align: right;">7/7</td>
+<td>Catálogo persistido, filtros, CRUD, validación y estados de
+contacto.</td>
 </tr>
-<tr>
-<td><code>src/components/ProductCard.jsx</code></td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
+<tr class="odd">
+<td><code>ShopOrderTest</code></td>
+<td style="text-align: right;">3/3</td>
+<td>Estados de retiro y despacho y verificación del recibo.</td>
 </tr>
-<tr>
-<td><code>src/components/ProductList.jsx</code></td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
+<tr class="even">
+<td><code>CommerceIntegrationTest</code></td>
+<td style="text-align: right;">5/5</td>
+<td>Rechazo y reintento, total e inventario, propiedad, recibo de
+invitado, carrera por última unidad e idempotencia.</td>
 </tr>
-<tr>
-<td><code>src/context/ShopContext.jsx</code></td>
-<td align="right">85.71 %</td>
-<td align="right">33.33 %</td>
-<td align="right">100 %</td>
-</tr>
-<tr>
-<td><code>src/data/articles.js</code></td>
-<td align="right">100 %</td>
-<td align="right">No aplica</td>
-<td align="right">100 %</td>
-</tr>
-<tr>
-<td><code>src/data/seed.js</code></td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
-<td align="right">100 %</td>
-</tr>
-<tr>
-<td><code>src/pages/AdminPages.jsx</code></td>
-<td align="right">49.73 %</td>
-<td align="right">41.37 %</td>
-<td align="right">54.08 %</td>
-</tr>
-<tr>
-<td><code>src/pages/AuthPages.jsx</code></td>
-<td align="right">44.18 %</td>
-<td align="right">58.49 %</td>
-<td align="right">46.15 %</td>
-</tr>
-<tr>
-<td><code>src/pages/CartPages.jsx</code></td>
-<td align="right">89.65 %</td>
-<td align="right">73.8 %</td>
-<td align="right">90.56 %</td>
-</tr>
-<tr>
-<td><code>src/pages/CatalogPage.jsx</code></td>
-<td align="right">69.56 %</td>
-<td align="right">89.28 %</td>
-<td align="right">69.56 %</td>
-</tr>
-<tr>
-<td><code>src/pages/ContactPage.jsx</code></td>
-<td align="right">100 %</td>
-<td align="right">66.66 %</td>
-<td align="right">100 %</td>
-</tr>
-<tr>
-<td><code>src/pages/InfoPages.jsx</code></td>
-<td align="right">0 %</td>
-<td align="right">0 %</td>
-<td align="right">0 %</td>
-</tr>
-<tr>
-<td><code>src/pages/ProductPage.jsx</code></td>
-<td align="right">0 %</td>
-<td align="right">0 %</td>
-<td align="right">0 %</td>
-</tr>
-<tr>
-<td><code>src/services/store.js</code></td>
-<td align="right">87.13 %</td>
-<td align="right">82.65 %</td>
-<td align="right">87.08 %</td>
-</tr>
-</tbody></table>
-<p>«No aplica» indica que el módulo no contiene decisiones instrumentables para esa métrica.</p>
-<p>Los informes generados son <code>coverage/index.html</code>, <code>coverage/lcov.info</code> y <code>coverage/coverage-summary.json</code>. Estos archivos se regeneran al ejecutar la suite y no forman parte del código versionado.</p>
-<h2>Relación con los requisitos y casos demostrables</h2>
+</tbody>
+</table>
+<h3 id="integración-en-navegador">Integración en navegador</h3>
+<p>El recorrido Chromium registró <strong>22 comprobaciones
+aprobadas</strong> de la tienda a 390, 768 y 1440 px. Comprobó recursos,
+registro, recarga de sesión, restricción del panel, checkout, inventario
+y persistencia entre dos contextos de navegador después de recargar.
+Confirmó que la compra de invitado conserva su comprobante al recargar
+mediante cookie HttpOnly y que un contexto sin esa cookie no puede
+abrirlo. La cuenta pierde acceso al perfil al cerrar sesión. El resumen
+administrativo se adaptó a 390 px. Una comprobación de invitado
+independiente registró la conservación del carrito, la cookie limitada
+al pedido y HTTP 404 desde otro contexto. <a href="evidencias/final/invitado-chromium.json">Comprobación de
+invitado</a></p>
+<p>El recorrido administrativo separado registró <strong>5
+comprobaciones</strong> de acceso, productos, categorías, usuarios y
+contacto. <a href="evidencias/final/verificacion-chromium.json">Tienda y
+resolución de pantallas</a> · <a href="evidencias/final/administracion-chromium.txt">Recorrido de
+administración</a></p>
+<p>Playwright WebKit 26.5 en Linux con perfil emulado de iPhone 13 a 390
+px comprobó sesión administrativa al recargar, contacto, compra
+invitada, inventario, cookie de comprobante, restricción del acceso y
+cambio de estado. Queda pendiente repetirlo en Safari de un iPhone
+físico y en HTTPS público. <a href="evidencias/final/verificacion-webkit.txt">Recorrido WebKit</a></p>
+<!-- RESULTADOS_FINAL_FIN -->
+
+<h2 id="estrategia-y-casos-de-prueba">Estrategia y casos de prueba</h2>
 <table>
 <thead>
-<tr>
-<th>Requisito / comportamiento</th>
-<th>Evidencia automatizada</th>
-<th>Resultado esperado</th>
+<tr class="header">
+<th>Área</th>
+<th>Entrada y acción</th>
+<th>Comportamiento esperado</th>
 </tr>
 </thead>
-<tbody><tr>
-<td>Renderizado de listas</td>
-<td><code>renderiza todos los productos de una lista</code></td>
-<td>Todos los productos entregados aparecen en el DOM</td>
+<tbody>
+<tr class="odd">
+<td>Componentes y DOM</td>
+<td>Montar tarjeta, lista, campo y catálogo con datos controlados.</td>
+<td>Props renderizadas, eventos observables y estado fiel al
+modelo.</td>
 </tr>
-<tr>
-<td>Props de componentes</td>
-<td><code>renderiza los datos del producto recibidos por props</code></td>
-<td>Nombre, imagen y precio reflejan el producto</td>
+<tr class="even">
+<td>Catálogo</td>
+<td>Buscar y filtrar por categoría y ofertas; consultar texto sin
+coincidencias.</td>
+<td>Resultados, estado vacío o fallo de red visible.</td>
 </tr>
-<tr>
-<td>Eventos de usuario</td>
-<td><code>ejecuta una sola vez el callback al agregar el producto</code></td>
-<td>Un clic llama a <code>onAdd</code> con el identificador correcto</td>
+<tr class="odd">
+<td>Registro y acceso</td>
+<td>Enviar credenciales válidas, inválidas o repetidas.</td>
+<td>Cuenta cliente u observación de validación.</td>
 </tr>
-<tr>
-<td>Estado controlado</td>
-<td><code>actualiza el DOM cuando cambia el estado de un formulario controlado</code></td>
-<td>El campo y el texto visible reflejan la entrada</td>
+<tr class="even">
+<td>Sesión</td>
+<td>Renovar, recargar y salir.</td>
+<td>Recuperación durante vigencia y revocación tras cierre.</td>
 </tr>
-<tr>
-<td>Renderizado condicional</td>
-<td><code>oculta el mensaje de error cuando no hay error</code> y <code>muestra un error condicional con rol de alerta</code></td>
-<td>Solo se presenta un error si existe</td>
+<tr class="odd">
+<td>Autorización</td>
+<td>Consultar pedido ajeno y operar como administrador desde una cuenta
+cliente.</td>
+<td>Acceso denegado y ausencia de cambios.</td>
 </tr>
-<tr>
-<td>Disponibilidad</td>
-<td><code>bloquea la compra de un producto sin stock</code></td>
-<td>Botón deshabilitado y callback sin ejecutar</td>
-</tr>
-<tr>
-<td>Filtros y ofertas</td>
-<td>Casos de búsqueda, categoría, ofertas y ausencia de coincidencias</td>
-<td>La lista responde a los criterios elegidos</td>
-</tr>
-<tr>
-<td>Formularios React</td>
-<td>Casos de contacto correcto y validación fallida</td>
-<td>Se envían datos controlados, se presenta el resultado y se conserva el texto ante error</td>
-</tr>
-<tr>
+<tr class="even">
 <td>Carrito</td>
-<td>Casos de subtotal, cantidad, eliminación y carrito vacío</td>
-<td>Total coherente y llamadas al servicio con el producto seleccionado</td>
+<td>Agregar, editar cantidad, retirar línea.</td>
+<td>Contador y subtotal coherentes, cantidades válidas de 1 a 20.</td>
 </tr>
-<tr>
-<td>Checkout</td>
-<td>Autocompletado, retiro, aprobación y rechazo</td>
-<td>Datos de perfil precargados, envío coherente y navegación al resultado correspondiente</td>
+<tr class="odd">
+<td>Compra</td>
+<td>Simular aprobación, rechazo y datos inválidos.</td>
+<td>Pedido y stock afectados solo al aprobar. El rechazo conserva el
+carrito.</td>
 </tr>
-<tr>
-<td>Compra exitosa</td>
-<td><code>genera pedido con descuento, envío e instantánea independiente del catálogo</code></td>
-<td>Descuenta stock, vacía carrito y conserva el pedido aunque cambie el catálogo</td>
+<tr class="even">
+<td>Concurrencia e idempotencia</td>
+<td>Disputar la última unidad o repetir una clave.</td>
+<td>Una sola venta; el reintento no descuenta de nuevo.</td>
 </tr>
-<tr>
-<td>Compra rechazada</td>
-<td><code>conserva carrito, stock y pedidos al rechazar un pago</code></td>
-<td>No modifica existencias, carrito ni pedidos</td>
+<tr class="odd">
+<td>Administración</td>
+<td>Mantener productos, categorías, cuentas, estados y consultas.</td>
+<td>Cambios persistidos y limitados por rol e integridad.</td>
 </tr>
-<tr>
-<td>Persistencia</td>
-<td>Migración, recarga y almacenamiento corrupto</td>
-<td>Recupera datos válidos y conserva cambios previos</td>
+<tr class="even">
+<td>Reportes</td>
+<td>Comparar ventas aprobadas y stock crítico con registros.</td>
+<td>Agregados derivados de PostgreSQL.</td>
 </tr>
-<tr>
-<td>CRUD administrativo</td>
-<td>Pruebas de producto, categorías y usuarios</td>
-<td>Alta, lectura, modificación y eliminación coherentes</td>
+<tr class="odd">
+<td>Responsividad</td>
+<td>Abrir vistas a ancho de móvil, tableta y escritorio.</td>
+<td>Navegación utilizable, sin desbordamiento global.</td>
 </tr>
-<tr>
-<td>Control de acceso local</td>
-<td>Casos de visitante, cliente y administrador</td>
-<td>El visitante va al login y el cliente no ve los mantenedores</td>
-</tr>
-<tr>
-<td>Acceso de usuario</td>
-<td>Credenciales inválidas, contraseñas distintas y login correcto</td>
-<td>Errores visibles y navegación al perfil tras ingresar</td>
-</tr>
-<tr>
-<td>Manejo de fallos</td>
-<td><code>conserva el estado si la persistencia falla durante una compra</code></td>
-<td>Un error de almacenamiento no deja una compra parcialmente aplicada</td>
-</tr>
-</tbody></table>
-<p>Esta matriz proporciona más de los diez casos solicitados por la rúbrica y contempla entradas válidas, inválidas y estados vacíos.</p>
-<h2>Herramientas y configuración</h2>
+</tbody>
+</table>
+<p>El estado observado de cada caso se establece por suites, logs y
+recorridos. La tabla anterior describe la estrategia y resultados
+esperados.</p>
+<h2 id="herramientas-y-aislamiento">Herramientas y aislamiento</h2>
 <ul>
-<li><strong>Jasmine</strong> define suites (<code>describe</code>), casos (<code>it</code>), expectativas y espías (<code>jasmine.createSpy</code> / <code>spyOn</code>).</li>
-<li><strong>Karma</strong> inicia el servidor de pruebas y abre un navegador real. <code>karma-chrome-launcher</code> usa Chromium/Chrome Headless.</li>
-<li><strong>Webpack y Babel</strong> transforman JSX y módulos para el navegador. <code>babel-plugin-istanbul</code> instrumenta únicamente el código de aplicación.</li>
-<li><strong>React <code>createRoot</code> y <code>act</code></strong> montan los componentes, aplican eventos y esperan las actualizaciones antes de comprobar el DOM.</li>
-<li><strong>MemoryRouter</strong> reproduce navegación sin depender de un servidor de rutas.</li>
-<li><strong>ShopProvider</strong> recibe un store aislado o una instantánea estable, lo que permite probar las vistas sin cuentas reales.</li>
+<li><strong>Jasmine</strong> define casos, expectativas y espías.</li>
+<li><strong>Karma</strong> ejecuta la suite en Chromium Headless.
+Webpack y Babel transforman JSX. Istanbul mide sentencias, ramas,
+funciones y líneas.</li>
+<li><strong>Montaje React</strong> mediante <code>act</code> y
+<code>createRoot</code> para accionar y comprobar cambios del DOM.</li>
+<li><strong>Mocks HTTP</strong> aíslan el frontend de servicios
+remotos.</li>
+<li><strong>JUnit 5 y Mockito</strong> verifican reglas de backend con
+entradas controladas.</li>
+<li><strong>Integración</strong> comprueba HTTP y persistencia con
+PostgreSQL aislado.</li>
+<li><strong>JaCoCo</strong> registra cobertura de Java.</li>
 </ul>
-<p><code>tests/helpers.jsx</code> crea y desmonta una raíz por caso. Los cambios de campos usan el setter nativo y eventos <code>input</code>/<code>change</code>; los formularios reciben un evento <code>submit</code> cancelable. Esto comprueba el comportamiento observable de los componentes.</p>
-<h2>Mocks y aislamiento</h2>
-<p>Las pruebas de servicio crean almacenamiento en memoria en cada <code>beforeEach</code>, sin modificar los datos de un usuario real. Las de administración combinan ese store aislado con espías que delegan las mutaciones al mismo store para observar el renderizado tras CRUD.</p>
-<p>Los casos de contacto, acceso y navegación de pago simulan respuestas y errores del servicio con <code>spyOn</code>. Comprueban la reacción de la interfaz; las reglas del pago y la persistencia se comprueban por separado con el servicio real e instancias aisladas. Así se distingue un fallo de validación del servicio de un fallo de presentación o navegación.</p>
-<p><code>afterEach</code> desmonta React y retira el contenedor del DOM. Jasmine restaura los espías entre casos. La semilla de productos se mantiene independiente de los datos de cada prueba.</p>
-<h2>Reproducción y regresión</h2>
-<pre><code class="language-bash">npm ci
-npm test
-npm run build
-</code></pre>
-<p>Para mantener el navegador escuchando mientras se trabaja:</p>
-<pre><code class="language-bash">npm run test:watch
-</code></pre>
-<p>Se requiere Node.js 22.12 o superior y Chrome/Chromium instalado. El archivo <code>karma.conf.cjs</code> detecta <code>/usr/bin/chromium</code>; en otra ubicación se indica explícitamente:</p>
-<pre><code class="language-bash">CHROME_BIN=/ruta/al/chromium npm test
-</code></pre>
-<p>En Windows PowerShell puede establecerse <code>$env:CHROME_BIN</code> antes del comando. En este entorno aislado se habilitó acceso de red para que Karma pudiera escuchar en el puerto local; no se enviaron datos del proyecto a un servicio de testing.</p>
-<p>Proceso aplicado: identificar comportamiento y criterio de aceptación; preparar datos aislados; ejecutar la acción; comprobar resultado; corregir el defecto si aparece; volver a ejecutar los casos afectados y finalmente toda la suite. Antes de entregar, repetir la suite y la compilación sobre la versión final. Si falla un test, revisar su nombre, la expectativa y el stack del navegador. Para localizar rutas sin ejecutar, abrir el informe HTML de cobertura.</p>
-<h2>Límites y verificación manual complementaria</h2>
-<p>La suite <strong>no acredita cobertura del 100 %</strong>. El layout, las páginas informativas y el detalle de producto tienen ejecución automatizada limitada o nula; el panel administrativo no tiene todos sus formularios y reportes cubiertos. Las rutas principales se prueban parcialmente. El CSS responsivo, contraste, navegación por teclado, impresión y lectura de pantalla requieren revisión visual y manual adicional.</p>
-<p>El servicio es una base de datos simulada en JavaScript. Estas pruebas no verifican una API, correo, pasarela bancaria ni seguridad de servidor. Las guardas locales y los roles son parte de la demostración académica; no constituyen autorización segura para producción.</p>
-<p>Recorrido manual complementario recomendado: tienda sin sesión; búsqueda y categorías; cuenta de cliente y perfil; carrito y checkout con despacho y retiro; pago rechazado y reintento; compra exitosa y comprobante; administración de productos, categorías y usuarios; pedido y reportes. Repetir en móvil, tableta y escritorio, recargando después de cambiar datos para comprobar persistencia. Los resultados manuales o E2E deben registrarse por separado y no incrementan estos porcentajes de cobertura unitaria.</p>
-<h2>Comprobación adicional en navegador real</h2>
-<p>El 5 de noviembre de 2026 se ejecutó un recorrido automatizado con Playwright y Chromium contra la compilación de producción (<code>npm run preview</code>, puerto 4173): <strong>48 comprobaciones aprobadas, sin errores de consola o de página</strong>. El registro está en <code>docs/evidencias/verificacion-navegador.json</code>. Este recorrido se ejecutó con las herramientas del entorno de desarrollo y no sustituye ni se suma a las 56 pruebas de Jasmine/Karma.</p>
-<p>Se comprobaron catálogo público y filtros, detalle, carrito persistente y cantidades, validación de checkout, pago rechazado sin alterar carrito/stock/pedidos, compra aprobada y comprobante, perfil y autocompletado, historial, roles, CRUD de administración, reportes, registro y contacto.</p>
-<p>Se midió ausencia de desbordamiento horizontal de la página a <strong>390, 768 y 1440 px</strong>, incluyendo carrito con productos, checkout y administración. Se corrigió el posicionamiento de los textos accesibles de las tablas administrativas para mantenerlos dentro del contenedor desplazable. Las tablas pueden tener desplazamiento interno intencional en móvil.</p>
-<p>Capturas guardadas:</p>
-<ul>
-<li><code>docs/evidencias/inicio-escritorio.png</code></li>
-<li><code>docs/evidencias/inicio-movil.png</code></li>
-<li><code>docs/evidencias/checkout-escritorio.png</code></li>
-<li><code>docs/evidencias/administracion-escritorio.png</code></li>
-</ul>
-<p>Estas comprobaciones no son una auditoría completa de accesibilidad ni incluyen todas las combinaciones de navegadores y tamaños. Sus resultados no modifican los porcentajes instrumentados de cobertura unitaria.</p>
-</body></html>
+<h2 id="reproducción">Reproducción</h2>
+<p>Ejecuta estos comandos desde el repositorio frontend.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> ci</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build</span></code></pre></div>
+<p>Se requiere Node.js 22.12 o posterior y Chromium o Chrome. La
+variable <code>CHROME_BIN</code> selecciona el ejecutable. Las salidas
+están en <code>coverage/index.html</code>,
+<code>coverage/lcov.info</code> y
+<code>coverage/coverage-summary.json</code>.</p>
+<p>Ejecuta estos comandos desde el repositorio backend.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./mvnw</span> test</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./mvnw</span> clean package</span></code></pre></div>
+<p>En Windows utiliza <code>mvnw.cmd</code>. El resultado de ejecución
+se encuentra bajo <code>target/</code>. Usa una base separada de
+producción para las pruebas de integración, según el README del
+backend.</p>
+<h2 id="límites">Límites</h2>
+<p>Las métricas de instrumentación reflejan ejecución de código y se
+interpretan junto con las aserciones. Chromium a distintas anchuras
+comprueba responsividad. La validación en Safari de iPhone y las
+comprobaciones de cookies y CORS sobre dominios públicos quedan
+pendientes de un dispositivo y despliegue disponibles. El pago es una
+simulación académica.</p>
+</body>
+</html>

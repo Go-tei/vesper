@@ -1,0 +1,4 @@
+PASS webkit: acceso administrativo y restauración después de recargar
+PASS contacto validado, persistente y resuelto desde el panel
+PASS WebKit 26.5, perfil iPhone 13 de 390 CSS px, contenido dentro de la ventana
+PASS WebKit iPhone: compra invitada, inventario, comprobante privado y estado de pedido

@@ -1,0 +1,5 @@
+PASS chromium: acceso administrativo y restauración después de recargar
+PASS CRUD de producto, cambio visible en otro navegador, stock crítico y baja lógica
+PASS CRUD de categoría
+PASS crear, consultar, editar y desactivar cliente y comprobación de acceso por rol
+PASS contacto validado, persistente y resuelto desde el panel

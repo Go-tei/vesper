@@ -1,364 +1,530 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><title>VESPER · ERS-v2</title><style>@page {size:A4;margin:18mm 15mm}body{font:10pt/1.5 Arial,sans-serif;color:#202020}h1{font-size:23pt;border-bottom:3px solid #a4141d;padding-bottom:12px}h2{font-size:15pt;margin-top:24px;break-after:avoid}h3{font-size:12pt;break-after:avoid}table{border-collapse:collapse;width:100%;font-size:8pt;margin:12px 0}th,td{border:1px solid #ccc;text-align:left;padding:6px;vertical-align:top;overflow-wrap:anywhere}th{background:#efede9}tr{break-inside:avoid}pre{white-space:pre-wrap;background:#efede9;padding:12px;font-size:8pt;overflow-wrap:anywhere}code{font-size:.9em;overflow-wrap:anywhere}a{color:#8a1520}p,li{orphans:3;widows:3}</style></head><body><h1>VESPER — ERS actualizado (versión 2)</h1>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es-CL" xml:lang="es-CL">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>VESPER · ERS-v2</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">:root {
+color-scheme: light;
+--ink: #182230;
+--subtle: #3e4d61;
+--hairline: #cbd5e1;
+--muted: #f1f5f9;
+--accent: #6d2841;
+}
+* { box-sizing: border-box; }
+html { background: white; font-family: "Noto Sans", "DejaVu Sans", sans-serif; }
+body { margin: 32px auto; padding: 0 28px; max-width: 1060px; color: var(--ink); line-height: 1.48; }
+h1, h2, h3 { line-height: 1.19; break-after: avoid; }
+h1 { border-top: 5px solid var(--accent); padding-top: 16px; margin: 0 0 18px; color: #172133; font-size: 30px; }
+h2 { font-size: 21px; border-bottom: 1px solid var(--hairline); padding-bottom: 5px; margin-top: 25px; }
+h3 { font-size: 16px; }
+p, li, td, th { overflow-wrap: anywhere; }
+p, ul, ol { margin-block: 9px 12px; }
+li { margin-block: 4px; }
+a { color: #174679; }
+table { width: 100%; border: 1px solid var(--hairline); border-collapse: collapse; margin-block: 12px 16px; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { padding: 7px 8px; border: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+th { color: #132036; background: #e8eff8; }
+tbody tr:nth-child(even) { background: #f8fafc; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: .9em; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 9px 11px; background: var(--muted); border-radius: 4px; break-inside: avoid; color: var(--ink); }
+figure { margin: 16px 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 380px; margin: 0 auto; }
+figcaption { color: var(--subtle); font-size: 10px; }
+@media print {
+body { margin: 0; padding: 0; max-width: none; font-size: 10pt; }
+h1 { font-size: 22pt; }
+h2 { font-size: 15pt; }
+h3 { font-size: 12pt; }
+table { font-size: 8.5pt; }
+p { orphans: 2; widows: 2; }
+figure img { max-height: 107mm; }
+}
+</style>
+</head>
+<body>
+<h1 id="vesper--especificación-de-requisitos-de-software">VESPER —
+Especificación de requisitos de software</h1>
 <table>
 <thead>
-<tr>
-<th>Datos de la entrega</th>
+<tr class="header">
+<th>Dato</th>
 <th>Información</th>
 </tr>
 </thead>
-<tbody><tr>
+<tbody>
+<tr class="odd">
 <td>Asignatura</td>
-<td>Desarrollo Fullstack II</td>
+<td>Desarrollo Fullstack II, DSY1104</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Entrega</td>
-<td>Evaluación Parcial 2, frontend y pruebas unitarias</td>
+<td>Evaluación Final Transversal</td>
 </tr>
-<tr>
-<td>Integrantes</td>
+<tr class="odd">
+<td>Control de versión</td>
+<td>Evolución de la ERS v2 de la entrega parcial</td>
+</tr>
+<tr class="even">
+<td>Integrantes registrados en la entrega parcial</td>
 <td>Enzo Carggiolis, Fernando Campos y Marcelo Perez</td>
 </tr>
-<tr>
-<td>Sección</td>
-<td>DSY1104</td>
+<tr class="odd">
+<td>Fecha de revisión</td>
+<td>2 de diciembre de 2026</td>
 </tr>
-<tr>
-<td>Fecha de presentación</td>
-<td>5 de noviembre de 2026</td>
-</tr>
-<tr>
-<td>Fecha de actualización</td>
-<td>5 de noviembre de 2026</td>
-</tr>
-<tr>
-<td>Repositorio</td>
+<tr class="even">
+<td>Fuente de código frontend</td>
 <td><a href="https://github.com/Go-tei/vesper">Go-tei/vesper</a></td>
 </tr>
-</tbody></table>
-<h2>1. Propósito y fuentes</h2>
-<p>VESPER es una tienda académica de streetwear inspirada en series, cine, música, anime y videojuegos. Esta versión transforma el sitio de la primera entrega, basado en HTML y JavaScript, en una aplicación React. Conserva la identidad visual y el catálogo existente, y amplía la navegación, la administración y el proceso de compra.</p>
-<p>Esta especificación traduce los requisitos de los documentos proporcionados: <strong>“Evaluación Parcial N.º 2: Implementando frontend y pruebas unitarias a mi tienda online”</strong> y <strong>“Instrucciones para el desarrollo de la Evaluación 2”</strong>. La pauta solicita React, Bootstrap, persistencia simulada en JavaScript, pruebas con Jasmine y Karma, ERS actualizado, informe de testing, repositorio público y proyecto comprimido.</p>
-<p>El documento define comportamiento y criterios de aceptación. Los resultados efectivos de ejecución y el alcance medido de las pruebas deben consultarse en el informe de testing de esta entrega; una lista de requisitos no constituye evidencia de ejecución.</p>
-<h2>2. Alcance y supuestos</h2>
-<p>El alcance es una aplicación frontend ejecutada en el navegador. Utiliza un archivo JavaScript de datos iniciales y un servicio de persistencia local. Permite explorar productos sin iniciar sesión, gestionar un carrito, simular una compra y administrar los datos de la tienda mediante una cuenta de demostración.</p>
-<p>Para esta entrega se adoptan estos supuestos:</p>
-<ul>
-<li>Se dispone del repositorio de VESPER de la primera entrega y de los dos PDF. No se proporcionó un backend, una API ni el template administrativo HTML adicional mencionado en las instrucciones.</li>
-<li>El archivo JavaScript de datos simulados solicitado por la pauta se implementa con persistencia en <code>localStorage</code>; <code>sessionStorage</code> conserva la sesión de la pestaña. Estos datos pertenecen al navegador y al origen de la aplicación.</li>
-<li>El pago se simula de forma explícita y permite demostrar tanto aprobación como rechazo. No se solicitan tarjetas ni se procesan pagos reales.</li>
-<li>El despacho tiene una tarifa de demostración de $3.990 CLP; el retiro tiene costo cero. Los precios se expresan en pesos chilenos.</li>
-<li>Los reportes se calculan con los pedidos registrados localmente. No representan ventas de un sistema externo.</li>
-<li>La autenticación y la restricción visual de rutas son educativas. Las cuentas y contraseñas de demostración se almacenan en el cliente; esta solución no proporciona seguridad de producción.</li>
-</ul>
-<p>La mención a una presentación con backend y frontend se cubre aquí explicando la separación entre interfaz y servicio simulado. Una API real, autenticación de servidor, base de datos remota y pasarela de pago requieren una etapa adicional y no se declaran implementadas.</p>
-<h2>3. Actores</h2>
+</tbody>
+</table>
+<h2 id="1-propósito-y-alcance">1. Propósito y alcance</h2>
+<p>VESPER es una tienda académica de streetwear inspirada en cine,
+música, anime, videojuegos y cultura pop. La interfaz React existente
+conserva el catálogo, el estilo editorial, la navegación y el panel. La
+versión final desplaza al servidor los datos y las reglas que la entrega
+parcial simulaba en el navegador.</p>
+<p>El alcance comprende catálogo, cuenta, direcciones de perfil,
+carrito, compra de invitados y clientes, historial, contacto,
+administración y reportes. El pago académico admite aprobación o
+rechazo. Los comprobantes se identifican como material académico. Las
+consultas de contacto se almacenan para gestión desde el panel.</p>
+<p>El catálogo inicial reutiliza los activos y los precios del proyecto.
+Los cambios persistidos previamente en navegadores quedan fuera de la
+importación. Los criterios se basan en la ERS original y el enunciado
+final provisto. El cotejo con la pauta PDF oficial queda pendiente.</p>
+<h2 id="2-actores">2. Actores</h2>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Actor</th>
 <th>Facultades</th>
 </tr>
 </thead>
-<tbody><tr>
+<tbody>
+<tr class="odd">
 <td>Visitante</td>
-<td>Consulta la tienda pública, busca productos, utiliza el carrito, realiza un checkout simulado, envía una consulta local y puede registrarse.</td>
+<td>Navegar, consultar catálogo, usar un carrito temporal, comprar como
+invitado, enviar consultas y registrarse.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Cliente registrado</td>
-<td>Accede a las funciones públicas, inicia/cierra sesión, mantiene su perfil y utiliza sus datos para completar el checkout.</td>
+<td>Iniciar y cerrar sesión, recuperar sesión tras recargar, mantener
+perfil y dirección, usar un carrito persistente y consultar compras
+propias.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Administrador</td>
-<td>Accede al panel, mantiene productos, categorías y usuarios, consulta pedidos, resúmenes, stock crítico y su perfil.</td>
+<td>Acceder al panel, mantener productos, categorías, cuentas y roles,
+consultar compras y reportes y gestionar mensajes.</td>
 </tr>
-</tbody></table>
-<h2>4. Requisitos funcionales y aceptación</h2>
-<p>Los identificadores permiten relacionar funcionalidad, código, demostración y casos del informe de testing.</p>
+<tr class="even">
+<td>Operador del despliegue</td>
+<td>Configurar permisos de base de datos, variables secretas,
+migraciones y servicios en nube.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-requisitos-funcionales">3. Requisitos funcionales</h2>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Requisito</th>
-<th>Criterio de aceptación</th>
+<th>Criterio de aceptación final</th>
+<th>Cambio desde la parcial</th>
 </tr>
 </thead>
-<tbody><tr>
+<tbody>
+<tr class="odd">
 <td>RF-01</td>
 <td>Catálogo público en React</td>
-<td>Un visitante puede abrir la tienda y ver los productos con imagen, nombre, categoría y precio sin iniciar sesión. Las listas se generan a partir de datos, mediante componentes reutilizables.</td>
+<td>El visitante ve imágenes, nombres, categorías, precios y
+disponibilidad provenientes de la API.</td>
+<td>Catálogo relacional inicializado por migración.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-02</td>
 <td>Búsqueda y filtros</td>
-<td>Escribir una consulta o elegir una categoría actualiza los productos visibles. Si no hay coincidencias se presenta un estado vacío comprensible.</td>
+<td>La consulta por texto y los filtros devuelven resultados coherentes.
+Si no hay coincidencias se muestra un estado vacío.</td>
+<td>La API admite texto, categoría, disponibilidad y oferta.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-03</td>
 <td>Detalle de producto</td>
-<td>Desde un producto se accede a su información individual, disponibilidad y acción de compra; un identificador inexistente muestra una salida de recuperación.</td>
+<td>Se muestra la descripción, imagen, precio y stock. Un producto
+ausente ofrece regresar al catálogo.</td>
+<td>Lectura REST y estado de error.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-04</td>
 <td>Categorías y ofertas</td>
-<td>Hay una vista de categorías con acceso a sus productos y una vista de ofertas que presenta productos con descuento y su precio correspondiente.</td>
+<td>Cada categoría permite acceder a sus productos. Ofertas presenta
+artículos con descuentos vigentes y precio efectivo.</td>
+<td>Relaciones de categorías en PostgreSQL.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-05</td>
 <td>Contenido y navegación</td>
-<td>La aplicación ofrece inicio, catálogo, nosotros, blog y detalle de artículo, contacto, acceso y registro; los enlaces internos cambian de vista sin recargar el documento.</td>
+<td>Inicio, catálogo, categorías, ofertas, nosotros, blog, artículos y
+contacto navegan mediante React Router. La portada conserva el recurso
+de video con imagen alternativa.</td>
+<td>Se conservan diseño y activos.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-06</td>
 <td>Registro y acceso</td>
-<td>Se valida nombre, correo y contraseña. No se admite un correo duplicado. Credenciales incorrectas muestran un error; las correctas crean una sesión sin exponer la contraseña en la navegación.</td>
+<td>Se validan datos en interfaz y servidor. Un correo duplicado se
+rechaza. Un registro público crea un cliente y las credenciales
+correctas iniciarán sesión.</td>
+<td>BCrypt, JWT y restricción de rol en servidor.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-07</td>
 <td>Perfil y cierre de sesión</td>
-<td>Una cuenta conectada puede actualizar los datos permitidos de su perfil. Cerrar sesión actualiza el menú y restringe el acceso administrativo.</td>
+<td>La cuenta activa puede actualizar sus datos permitidos y recuperar
+su sesión al recargar. El cierre impide renovar la sesión
+terminada.</td>
+<td>Perfil persistente y rotación de credenciales de sesión.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-08</td>
 <td>Carrito persistente</td>
-<td>Agregar productos, modificar cantidades o quitar líneas actualiza subtotales, total y contador. Las cantidades deben ser enteras y respetar el stock y el límite de 20 unidades por producto. Recargar conserva el carrito local válido.</td>
+<td>Las cantidades son enteras de 1 a 20 y respetan el stock disponible.
+Las mutaciones actualizan totales. El cliente recupera el carrito en
+otra sesión.</td>
+<td>Carrito PostgreSQL para cuentas y carrito temporal para
+visitantes.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-09</td>
 <td>Checkout validado</td>
-<td>El checkout presenta el resumen e identifica al cliente. Para despacho solicita datos de dirección y permite seleccionar la entrega. Un carrito vacío no puede generar un pedido.</td>
+<td>Una compra requiere líneas válidas, datos de cliente y modalidad de
+entrega. El despacho exige una dirección. El servidor calcula todos los
+importes.</td>
+<td>Validación de compra y sincronización de inventario en
+servidor.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-10</td>
 <td>Autocompletado</td>
-<td>Si hay una sesión con datos personales y dirección, el checkout se inicia con esos valores, que pueden revisarse antes de confirmar.</td>
+<td>El checkout precarga los datos del perfil y de la dirección cuando
+están disponibles. El cliente puede revisarlos antes de confirmar.</td>
+<td>Datos de cuenta y dirección obtenidos por API.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-11</td>
 <td>Compra aprobada</td>
-<td>Una aprobación simulada crea un pedido con fecha, cliente, detalle y totales; descuenta stock y vacía el carrito. La vista de éxito permite revisar el resumen.</td>
+<td>Un pago aprobado registra pedido, líneas y pago. Se descuenta stock
+y se vacía el carrito correspondiente. Se conserva el detalle histórico
+y se devuelve el comprobante académico.</td>
+<td>Transacción y protección de inventario ante concurrencia.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-12</td>
 <td>Compra rechazada</td>
-<td>Un rechazo simulado lleva a la vista de error y permite reintentar. No crea un pedido, no descuenta stock y conserva el carrito.</td>
+<td>El rechazo se identifica en la interfaz y permite reintentar.
+Conserva stock y carrito, y queda excluido de ventas aprobadas.</td>
+<td>Registro del pago rechazado, sin pedido de venta.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-13</td>
 <td>Administración de productos</td>
-<td>Un administrador puede listar, crear, editar y eliminar productos. Se validan los campos requeridos, la categoría, el precio positivo, stock entero no negativo y descuento permitido. Los cambios se reflejan en la tienda y persisten al recargar.</td>
+<td>El administrador crea, consulta, edita y elimina lógicamente. Se
+validan categoría, precio positivo, descuento y stock entero.</td>
+<td>CRUD REST, persistencia y autorización.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-14</td>
 <td>Administración de categorías</td>
-<td>Un administrador puede crear, consultar, editar y eliminar categorías respetando las relaciones con productos y evitando nombres inválidos o duplicados.</td>
+<td>El administrador mantiene categorías, evita duplicados y recibe un
+conflicto al intentar retirar una categoría con productos activos
+asociados.</td>
+<td>Integridad referencial y comprobación transaccional.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-15</td>
 <td>Administración de usuarios</td>
-<td>Un administrador puede consultar y mantener cuentas y roles. Se rechazan correos duplicados y acciones que dejen al sistema sin administrador o eliminen/degraden la cuenta administrativa activa.</td>
+<td>Se mantienen datos, roles y estados. Se impiden correos duplicados y
+acciones que desactiven o degraden al administrador activo o dejen al
+sistema sin administradores.</td>
+<td>Control de rol, estados y contraseñas en el servidor.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-16</td>
 <td>Pedidos y resúmenes</td>
-<td>El panel lista los pedidos aprobados y permite consultar un detalle tipo boleta, conservando el nombre y precio de cada producto al momento de la compra. No se presenta como documento tributario.</td>
+<td>El administrador consulta pedidos, abre detalles y actualiza
+estados. El comprobante conserva nombre, precio unitario y cantidad
+registrados en la compra.</td>
+<td>Acceso administrativo y estados persistidos.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-17</td>
 <td>Historial y reportes</td>
-<td>Se puede consultar el historial de compras de una cuenta y reportes derivados de los pedidos. Se identifican productos con stock crítico, definido como cinco unidades o menos.</td>
+<td>El cliente consulta sus compras. El panel calcula ventas a partir de
+pagos aprobados e identifica stock crítico de hasta cinco unidades.</td>
+<td>Consultas sobre pedidos y productos de base de datos.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-18</td>
 <td>Acceso administrativo</td>
-<td>Sin sesión se solicita iniciar sesión para acceder al panel; un cliente sin rol administrador no accede a las funciones administrativas de la interfaz ni a sus operaciones del servicio.</td>
+<td>Un visitante recibe una solicitud de acceso. Un cliente tiene
+prohibidas las rutas y operaciones administrativas. La API comprueba
+propiedad de recursos privados.</td>
+<td>Control en React y Spring Security, con verificación de propiedad en
+servicio.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RF-19</td>
 <td>Contacto</td>
-<td>El formulario valida datos y registra una consulta local. El resultado informa su carácter local; no afirma haber enviado un correo.</td>
+<td>El formulario valida nombre, correo, asunto y mensaje. El panel
+puede revisar mensajes y actualizar su estado.</td>
+<td>Registro duradero y flujo de gestión.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RF-20</td>
 <td>Persistencia e integridad</td>
-<td>Los datos iniciales se cargan cuando faltan y se conservan las modificaciones válidas anteriores. El JSON local ilegible se recupera mediante datos de respaldo; también se normalizan productos, usuarios y líneas de carrito al iniciar. El estado publicado por el servicio actualiza los componentes suscritos.</td>
+<td>La base se inicializa con Flyway, preserva datos válidos y aplica
+restricciones. Una falta de conexión se comunica al usuario.</td>
+<td>PostgreSQL es la fuente de verdad compartida.</td>
 </tr>
-</tbody></table>
-<h2>5. Mapa de navegación</h2>
-<p>Las rutas se declaran en <code>src/App.jsx</code>. El punto de entrada <code>src/main.jsx</code> utiliza <code>HashRouter</code>: las direcciones se escriben después de <code>/#</code>, por ejemplo <code>/#/productos</code>. Así la navegación funciona en alojamiento estático sin exigir que el servidor resuelva cada ruta de React.</p>
+</tbody>
+</table>
+<h2 id="4-requisitos-no-funcionales">4. Requisitos no funcionales</h2>
 <table>
 <thead>
-<tr>
-<th>Grupo</th>
-<th>Rutas</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Tienda</td>
-<td><code>/</code>, <code>/productos</code>, <code>/productos/:id</code>, <code>/categorias</code>, <code>/categorias/:nombre</code>, <code>/ofertas</code></td>
-</tr>
-<tr>
-<td>Contenido</td>
-<td><code>/nosotros</code>, <code>/blog</code>, <code>/blog/:slug</code>, <code>/contacto</code></td>
-</tr>
-<tr>
-<td>Cuenta</td>
-<td><code>/login</code>, <code>/registro</code>, <code>/perfil</code></td>
-</tr>
-<tr>
-<td>Compra</td>
-<td><code>/carrito</code>, <code>/checkout</code>, <code>/compra/:id</code>, <code>/pago-error</code></td>
-</tr>
-<tr>
-<td>Panel</td>
-<td><code>/admin</code>, <code>/admin/productos</code>, <code>/admin/productos/nuevo</code>, <code>/admin/productos/:id</code></td>
-</tr>
-<tr>
-<td>Mantenedores</td>
-<td><code>/admin/categorias</code>, <code>/admin/usuarios</code>, <code>/admin/usuarios/nuevo</code>, <code>/admin/usuarios/:id</code></td>
-</tr>
-<tr>
-<td>Operación</td>
-<td><code>/admin/ordenes</code>, <code>/admin/ordenes/:id</code>, <code>/admin/reportes</code>, <code>/admin/perfil</code></td>
-</tr>
-</tbody></table>
-<p>Flujo de compra: catálogo o categoría → detalle o carrito → checkout → compra aprobada o pago rechazado → resumen o reintento.</p>
-<p>Flujo administrativo: acceso con cuenta administradora → panel → mantenedores, órdenes o reportes → consulta o formulario → actualización de datos locales y de la interfaz.</p>
-<h2>6. Requisitos no funcionales</h2>
-<table>
-<thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Requisito</th>
 <th>Criterio verificable</th>
 </tr>
 </thead>
-<tbody><tr>
+<tbody>
+<tr class="odd">
 <td>RNF-01</td>
-<td>Tecnología y estructura</td>
-<td>React gestiona las vistas; Vite procesa JSX y genera el build; Bootstrap aporta estilos y rejilla. Datos, servicio, contexto, componentes y páginas tienen responsabilidades separadas.</td>
+<td>Tecnologías</td>
+<td>React, JSX, Vite, Bootstrap, React Router y Context. Spring Boot
+sobre Java 21, Maven, JPA y Flyway sobre PostgreSQL.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RNF-02</td>
-<td>Diseño responsivo</td>
-<td>En móvil, tableta y escritorio, los elementos se reorganizan mediante la rejilla y utilidades de Bootstrap. Los formularios mantienen etiquetas legibles, el menú es utilizable y las tablas pueden desplazarse dentro de su contenedor.</td>
+<td>Responsividad e identidad</td>
+<td>Interfaz utilizable en escritorio, tablet y móvil. Se mantienen
+estilos, marca, activos y estructura. Se verifica el inicio, catálogo,
+checkout y panel a anchos representativos.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RNF-03</td>
-<td>Accesibilidad básica</td>
-<td>Los campos tienen etiquetas, las imágenes de productos tienen texto alternativo, los controles usan elementos semánticos y los estados relevantes se anuncian con mensajes comprensibles.</td>
+<td>Accesibilidad</td>
+<td>Estructura semántica, controles etiquetados, navegación por teclado,
+alternativas de imágenes y notificación de resultados.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RNF-04</td>
-<td>Mantenibilidad</td>
-<td>Los componentes reciben datos y callbacks por props; el estado de formularios y filtros permanece cerca de su uso. El servicio centraliza validación y persistencia para evitar reglas duplicadas en las páginas.</td>
+<td>Seguridad</td>
+<td>Secretos de entorno, BCrypt, JWT de corta duración, renovación en
+cookie HttpOnly, control de origen y autorización de roles y
+propietarios.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RNF-05</td>
-<td>Pruebas ejecutables</td>
-<td>Jasmine define los casos y aserciones; Karma los ejecuta en un navegador. La suite cubre renderizado, props, estado, eventos, condiciones y reglas relevantes del servicio. La pauta exige demostrar al menos 10 pruebas correctas.</td>
+<td>Integridad</td>
+<td>Pesos chilenos enteros con <code>NUMERIC</code> y
+<code>BigDecimal</code>, claves y restricciones, control de concurrencia
+e idempotencia de checkout.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>RNF-06</td>
-<td>Reproducibilidad</td>
-<td>El repositorio incluye dependencias y scripts, instrucciones de instalación y ejecución, documentos y archivo comprimido de código fuente. Se registran los comandos y resultados reales de verificación.</td>
+<td>Calidad comprobable</td>
+<td>Jasmine y Karma con HTML/LCOV/resumen JSON. JUnit 5 y pruebas de
+integración sobre PostgreSQL separado cuando disponible.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>RNF-07</td>
-<td>Transparencia de la simulación</td>
-<td>La interfaz y los documentos distinguen datos locales, consultas locales y pagos simulados de un servicio remoto.</td>
+<td>Operación</td>
+<td>Logs del servidor, health de Actuator, Docker y despliegue HTTPS. Se
+pueden ejecutar ambos proyectos nuevamente a partir de sus
+repositorios.</td>
 </tr>
-</tbody></table>
-<h2>7. Diseño de la solución</h2>
-<p>La migración reemplaza páginas HTML independientes por una aplicación de componentes. La interfaz conserva el lenguaje visual de VESPER y reutiliza sus imágenes. React Router representa cada vista mediante una ruta; el panel agrupa sus rutas de administración.</p>
-<p>La organización separa estas responsabilidades:</p>
-<ul>
-<li><code>src/data/seed.js</code>: datos JavaScript iniciales de productos, usuarios y categorías.</li>
-<li><code>src/services/store.js</code>: CRUD, validaciones, sesión, carrito, checkout y persistencia. Expone un snapshot y una suscripción a cambios.</li>
-<li><code>src/context/ShopContext.jsx</code>: publica el estado compartido a través de React. <code>useSyncExternalStore</code> conecta los componentes con el snapshot estable del servicio; al recibir una notificación React vuelve a leerlo.</li>
-<li><code>src/components/ProductCard.jsx</code> y <code>ProductList.jsx</code>: reciben <code>product</code> o <code>products</code> y el callback <code>onAdd</code>; presentan tarjetas y listas con estados de oferta, disponibilidad y lista vacía.</li>
-<li><code>src/components/Field.jsx</code> y <code>Feedback.jsx</code>: reutilizan etiquetas, campos controlados y mensajes condicionales. <code>Layout.jsx</code> comparte navegación, pie y título de página.</li>
-<li><code>src/pages/CatalogPage.jsx</code>: combina productos y categorías con búsqueda y filtro en los parámetros de URL <code>buscar</code> y <code>categoria</code>; recibe <code>showHero</code> y <code>offersOnly</code> para reutilizarse en inicio y ofertas.</li>
-<li><code>src/pages/ProductPage.jsx</code>: consulta el identificador de la ruta y mantiene localmente cantidad y mensajes.</li>
-<li><code>src/pages/AuthPages.jsx</code>: contiene <code>AuthPage</code> y <code>ProfilePage</code>, con formularios de acceso, registro y perfil; el perfil muestra el historial propio.</li>
-<li><code>src/pages/CartPages.jsx</code>: contiene <code>CartPage</code>, <code>CheckoutPage</code>, <code>Receipt</code>, <code>SuccessPage</code> y <code>PaymentErrorPage</code>; separa la edición del carrito, datos de entrega y resultado simulado.</li>
-<li><code>src/pages/ContactPage.jsx</code>, <code>InfoPages.jsx</code> y <code>src/data/articles.js</code>: contacto, categorías, nosotros, blog, artículos y página no encontrada.</li>
-<li><code>src/pages/AdminPages.jsx</code>: agrupa rutas y componentes de resumen, formularios de producto y usuario, categorías, pedidos, comprobantes, reportes y perfil administrativo.</li>
-</ul>
-<p>Esta separación permite cambiar una regla, como el límite de cantidad, en el servicio y comprobarla independientemente de la apariencia. Los formularios controlados representan cada valor en estado React; las validaciones devuelven errores visibles en la interfaz. Las operaciones generan un estado candidato y lo persisten antes de publicarlo; un error de almacenamiento evita publicar una compra incompleta. Los datos compartidos se guardan juntos bajo <code>vesper_store_v2</code> y la sesión de la pestaña bajo <code>vesper_session</code>.</p>
-<h3>7.1 Modelo de datos</h3>
+<tr class="even">
+<td>RNF-08</td>
+<td>Privacidad</td>
+<td>La sesión guarda el token de acceso en memoria. Los secretos,
+contraseñas y hashes quedan fuera de contratos públicos, repositorios y
+artefactos.</td>
+</tr>
+<tr class="odd">
+<td>RNF-09</td>
+<td>Transparencia</td>
+<td>Las vistas de checkout, pago y comprobante comunican que se trata de
+una simulación académica.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-casos-de-uso">5. Casos de uso</h2>
 <table>
 <thead>
-<tr>
-<th>Entidad</th>
-<th>Datos principales y relaciones</th>
+<tr class="header">
+<th>Caso</th>
+<th>Flujo principal</th>
+<th>Alternativas</th>
 </tr>
 </thead>
-<tbody><tr>
-<td>Producto</td>
-<td><code>id</code>, <code>nombre</code>, <code>categoria</code>, <code>precio</code>, <code>descripcion</code>, <code>imagen</code>, <code>stock</code>, <code>descuento</code>. La categoría debe corresponder a una categoría existente.</td>
+<tbody>
+<tr class="odd">
+<td>CU-01 Explorar tienda</td>
+<td>Abrir inicio, buscar o filtrar, abrir detalle.</td>
+<td>Sin resultados, producto retirado, servicio indisponible.</td>
 </tr>
-<tr>
-<td>Categoría</td>
-<td><code>id</code>, <code>nombre</code>. Agrupa productos para navegación y administración.</td>
+<tr class="even">
+<td>CU-02 Gestionar cuenta</td>
+<td>Registrar, iniciar sesión, guardar perfil, recargar, salir.</td>
+<td>Correo duplicado, contraseña incorrecta o actualización sensible sin
+confirmación.</td>
 </tr>
-<tr>
-<td>Usuario</td>
-<td><code>id</code>, <code>nombre</code>, <code>email</code>, <code>password</code> de demostración, <code>role</code>, <code>telefono</code>, <code>direccion</code>, <code>comuna</code>, <code>region</code>.</td>
+<tr class="odd">
+<td>CU-03 Comprar</td>
+<td>Agregar artículos, editar cantidad, elegir entrega, confirmar
+simulación aprobada, abrir comprobante.</td>
+<td>Stock insuficiente, entrega incompleta, pago rechazado, reintento y
+repetición idempotente.</td>
 </tr>
-<tr>
-<td>Sesión</td>
-<td>Identidad y datos permitidos de la cuenta activa, sin contraseña. Se mantiene por pestaña.</td>
+<tr class="even">
+<td>CU-04 Consultar historial</td>
+<td>Acceder al perfil, revisar compras propias y abrir comprobante.</td>
+<td>Sesión expirada o pedido que pertenece a otra cuenta.</td>
 </tr>
-<tr>
-<td>Línea de carrito</td>
-<td><code>productId</code>, <code>cantidad</code>. Obtiene precio y disponibilidad del producto vigente.</td>
+<tr class="odd">
+<td>CU-05 Administrar catálogo y cuentas</td>
+<td>Iniciar sesión como administrador, crear o editar un registro,
+verificar su publicación y retirarlo si procede.</td>
+<td>Conflicto de categoría, correo duplicado, intento de quitar permisos
+propios o del último administrador.</td>
 </tr>
-<tr>
-<td>Pedido</td>
-<td><code>id</code>, <code>fecha</code>, <code>userId</code> opcional, <code>cliente</code>, <code>items</code>, <code>subtotal</code>, <code>envio</code>, <code>total</code>. Cada ítem conserva nombre, precio y cantidad al confirmar.</td>
+<tr class="even">
+<td>CU-06 Gestionar operación</td>
+<td>Consultar un pedido y actualizar estado, revisar ventas y stock,
+abrir una consulta y cambiar su estado.</td>
+<td>Usuario sin rol, transición inválida o registro ausente.</td>
 </tr>
-<tr>
-<td>Consulta</td>
-<td>Datos validados del formulario de contacto, registrados localmente.</td>
+<tr class="odd">
+<td>CU-07 Enviar contacto</td>
+<td>Completar campos con correo válido, enviar y verificar
+confirmación.</td>
+<td>Datos incompletos o problema de comunicación.</td>
 </tr>
-</tbody></table>
-<p>El total se calcula con el precio unitario aplicable, incluyendo el descuento del producto, multiplicado por la cantidad, más el costo de entrega. La compra se valida nuevamente al confirmar para evitar confirmar productos inexistentes o cantidades superiores al stock.</p>
-<h3>7.2 Restricciones de almacenamiento</h3>
-<p>La persistencia no se comparte entre computadoras o navegadores. Limpiar los datos del sitio elimina la información local. <code>localStorage</code> no reemplaza una base de datos segura; cualquier usuario con herramientas del navegador puede inspeccionarlo o modificarlo. No deben utilizarse datos personales ni contraseñas reales durante la demostración.</p>
-<h2>8. Relación con la rúbrica</h2>
+</tbody>
+</table>
+<h2 id="6-arquitectura-integración-y-datos">6. Arquitectura, integración
+y datos</h2>
+<p>React se compila como frontend estático. El navegador solicita JSON a
+<code>/api</code>. En Cloudflare Pages una Function reenvía esas
+solicitudes a Spring Boot en Render y conserva la cookie del mismo
+origen. Spring Security valida identidad y rol. Los servicios aplican
+reglas dentro de transacciones, y los repositorios JPA acceden a
+PostgreSQL por JDBC. Flyway administra el esquema y Hibernate valida su
+correspondencia con las entidades. Supabase provee PostgreSQL
+administrado.</p>
+<p>Los grupos de datos son identidad (<code>roles</code>,
+<code>users</code>, <code>addresses</code>,
+<code>refresh_tokens</code>), catálogo (<code>categories</code>,
+<code>products</code>), compra (<code>carts</code>,
+<code>cart_items</code>, <code>orders</code>, <code>order_items</code>,
+<code>payments</code>) y contacto (<code>contact_messages</code>). El
+nombre y el precio de cada línea se guardan como datos históricos. La
+dirección de entrega del pedido describe el destino elegido en esa
+compra.</p>
+<p>La tarifa de despacho es <strong><span class="math inline">3.990<em>C</em><em>L</em><em>P</em> * *<em>y</em><em>e</em><em>l</em><em>r</em><em>e</em><em>t</em><em>i</em><em>r</em><em>o</em><em>c</em><em>u</em><em>e</em><em>s</em><em>t</em><em>a</em> * *</span>0
+CLP</strong>. El precio efectivo incorpora el descuento vigente y se
+redondea al peso. La cantidad nunca supera 20 por producto ni el stock
+disponible. El comprobante académico usa los importes confirmados por la
+API.</p>
+<h2 id="7-seguridad-y-trazabilidad">7. Seguridad y trazabilidad</h2>
+<p>Los controladores reciben DTO validados. Los endpoints privados
+requieren Bearer JWT. El servidor consulta el usuario activo, la
+vigencia de su sesión y sus permisos. La renovación emite tokens nuevos
+y revoca el anterior. El acceso administrativo y la propiedad se
+comprueban de forma independiente. Los comprobantes de invitado
+requieren una referencia opaca. Las cookies de producción son seguras,
+de origen propio y accesibles únicamente mediante HTTP.</p>
 <table>
 <thead>
-<tr>
-<th>Indicador</th>
-<th>Evidencia a presentar</th>
+<tr class="header">
+<th>Requisitos</th>
+<th>Fuente de implementación</th>
+<th>Evidencia que corresponde</th>
 </tr>
 </thead>
-<tbody><tr>
-<td>IE2.1.1 e IE2.1.3</td>
-<td>Estructura React y navegación funcional; explicación del motivo de la migración y separación de responsabilidades.</td>
+<tbody>
+<tr class="odd">
+<td>RF-01–RF-05</td>
+<td><code>src/App.jsx</code>, <code>src/pages/CatalogPage.jsx</code>,
+<code>ProductPage.jsx</code>, <code>InfoPages.jsx</code>,
+<code>cl.vesper.catalog</code></td>
+<td>Suite frontend y recorrido público responsive.</td>
 </tr>
-<tr>
-<td>IE2.1.2 e IE2.1.4</td>
-<td>Un componente reutilizable con props, un formulario con estado controlado y la misma vista a diferentes anchos con Bootstrap.</td>
+<tr class="even">
+<td>RF-06, RF-07, RF-10, RF-18</td>
+<td><code>AuthPages.jsx</code>, <code>ShopContext.jsx</code>,
+<code>cl.vesper.auth</code>, <code>cl.vesper.security</code></td>
+<td>Registro, autenticación, renovación, restricciones y perfil.</td>
 </tr>
-<tr>
-<td>IE2.2.1 e IE2.2.2</td>
-<td>Suite Jasmine/Karma, al menos 10 pruebas correctas y ejemplos de renderizado, estado y eventos.</td>
+<tr class="odd">
+<td>RF-08, RF-09, RF-11, RF-12, RF-16, RF-17</td>
+<td><code>CartPages.jsx</code>, <code>AdminPages.jsx</code>,
+<code>cl.vesper.commerce</code></td>
+<td>Pruebas de checkout e inventario, historial y panel.</td>
 </tr>
-<tr>
-<td>IE2.3.1 e IE2.3.2</td>
-<td>Configuración del entorno, aislamiento mediante datos de prueba o mocks, ejecución y análisis del informe de testing.</td>
+<tr class="even">
+<td>RF-13–RF-15</td>
+<td><code>AdminPages.jsx</code>, API de catálogo y usuarios</td>
+<td>CRUD administrativo, validación y conflictos.</td>
 </tr>
-</tbody></table>
-<p>La configuración está en <code>karma.conf.cjs</code>; <code>tests/index.js</code> carga las especificaciones y los módulos de <code>src</code> para que las vistas sin ejecutar también aparezcan en el denominador de cobertura. <code>src/main.jsx</code>, que monta la aplicación en el navegador, queda fuera de esa instrumentación. Los casos se agrupan en <code>tests/components.spec.jsx</code>, <code>tests/admin.spec.jsx</code> y <code>tests/store.spec.js</code>, con utilidades DOM en <code>tests/helpers.jsx</code>.</p>
-<p>La cobertura se debe expresar con precisión: cantidad de casos ejecutados, funcionalidades y escenarios comprobados, y, si se genera instrumentación, porcentajes medidos sobre los archivos incluidos. Ninguno de esos valores equivale por sí solo a ausencia total de defectos.</p>
-<h2>9. Entregables y revisión de cierre</h2>
-<ol>
-<li>Repositorio público actualizado: <code>https://github.com/Go-tei/vesper</code>.</li>
-<li>Proyecto frontend comprimido con fuentes, archivos de configuración e instrucciones; excluir dependencias instaladas y datos privados.</li>
-<li>Esta ERS V2 actualizada, con integrantes, sección y fecha de presentación completos.</li>
-<li>Informe de cobertura de testing con casos, resultados, alcance y limitaciones reales.</li>
-<li>Presentación de 15 minutos y preparación para 5 minutos de preguntas individuales.</li>
-</ol>
-<p>Antes de presentar, verificar el catálogo público, ambos resultados del checkout, los mantenedores con cuenta administradora, la persistencia después de recargar y el funcionamiento en diferentes tamaños de pantalla. Ejecutar nuevamente los comandos de prueba y build documentados en el repositorio y conservar sus resultados.</p>
-</body></html>
+<tr class="odd">
+<td>RF-19</td>
+<td><code>ContactPage.jsx</code>, <code>AdminPages.jsx</code>,
+<code>cl.vesper.contact</code></td>
+<td>Registro, consulta administrativa, actualización de estado.</td>
+</tr>
+<tr class="even">
+<td>RF-20</td>
+<td>Migraciones Flyway, configuración Spring y servicios Fetch</td>
+<td>Arranque con PostgreSQL, verificación de integridad, resultado
+persistido y recuperación de conexión.</td>
+</tr>
+</tbody>
+</table>
+<p>Consultar el <a href="cobertura-testing.md">informe de testing</a> y
+la <a href="matriz-cumplimiento.md">matriz</a> para los resultados
+observados y las comprobaciones pendientes.</p>
+<h2 id="8-restricciones">8. Restricciones</h2>
+<p>Los datos de demostración son ficticios. Los precios y la tarifa
+corresponden al alcance académico. La verificación externa depende de
+acceso a Supabase, Render, Cloudflare y GitHub. La compatibilidad con
+Safari en iPhone requiere una prueba en ese navegador real. La revisión
+de interacción en Chromium a tamaños móviles constituye evidencia de
+responsividad.</p>
+</body>
+</html>

@@ -1,0 +1,7 @@
+npm test
+webpack compiled successfully
+TOTAL: 76 SUCCESS
+Statements   : 80.75% ( 839/1039 )
+Branches     : 75.74% ( 759/1002 )
+Functions    : 80.75% ( 277/343 )
+Lines        : 82.52% ( 746/904 )

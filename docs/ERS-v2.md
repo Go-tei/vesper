@@ -1,160 +1,105 @@
-# VESPER — ERS actualizado (versión 2)
+# VESPER — Especificación de requisitos de software
 
-| Datos de la entrega | Información |
+| Dato | Información |
 | --- | --- |
-| Asignatura | Desarrollo Fullstack II |
-| Entrega | Evaluación Parcial 2, frontend y pruebas unitarias |
-| Integrantes | Enzo Carggiolis, Fernando Campos y Marcelo Perez |
-| Sección | DSY1104 |
-| Fecha de presentación | 5 de noviembre de 2026 |
-| Fecha de actualización | 5 de noviembre de 2026 |
-| Repositorio | [Go-tei/vesper](https://github.com/Go-tei/vesper) |
+| Asignatura | Desarrollo Fullstack II, DSY1104 |
+| Entrega | Evaluación Final Transversal |
+| Control de versión | Evolución de la ERS v2 de la entrega parcial |
+| Integrantes registrados en la entrega parcial | Enzo Carggiolis, Fernando Campos y Marcelo Perez |
+| Fecha de revisión | 2 de diciembre de 2026 |
+| Fuente de código frontend | [Go-tei/vesper](https://github.com/Go-tei/vesper) |
 
-## 1. Propósito y fuentes
+## 1. Propósito y alcance
 
-VESPER es una tienda académica de streetwear inspirada en series, cine, música, anime y videojuegos. Esta versión transforma el sitio de la primera entrega, basado en HTML y JavaScript, en una aplicación React. Conserva la identidad visual y el catálogo existente, y amplía la navegación, la administración y el proceso de compra.
+VESPER es una tienda académica de streetwear inspirada en cine, música, anime, videojuegos y cultura pop. La interfaz React existente conserva el catálogo, el estilo editorial, la navegación y el panel. La versión final desplaza al servidor los datos y las reglas que la entrega parcial simulaba en el navegador.
 
-Esta especificación traduce los requisitos de los documentos proporcionados: **“Evaluación Parcial N.º 2: Implementando frontend y pruebas unitarias a mi tienda online”** y **“Instrucciones para el desarrollo de la Evaluación 2”**. La pauta solicita React, Bootstrap, persistencia simulada en JavaScript, pruebas con Jasmine y Karma, ERS actualizado, informe de testing, repositorio público y proyecto comprimido.
+El alcance comprende catálogo, cuenta, direcciones de perfil, carrito, compra de invitados y clientes, historial, contacto, administración y reportes. El pago académico admite aprobación o rechazo. Los comprobantes se identifican como material académico. Las consultas de contacto se almacenan para gestión desde el panel.
 
-El documento define comportamiento y criterios de aceptación. Los resultados efectivos de ejecución y el alcance medido de las pruebas deben consultarse en el informe de testing de esta entrega; una lista de requisitos no constituye evidencia de ejecución.
+El catálogo inicial reutiliza los activos y los precios del proyecto. Los cambios persistidos previamente en navegadores quedan fuera de la importación. Los criterios se basan en la ERS original y el enunciado final provisto. El cotejo con la pauta PDF oficial queda pendiente.
 
-## 2. Alcance y supuestos
-
-El alcance es una aplicación frontend ejecutada en el navegador. Utiliza un archivo JavaScript de datos iniciales y un servicio de persistencia local. Permite explorar productos sin iniciar sesión, gestionar un carrito, simular una compra y administrar los datos de la tienda mediante una cuenta de demostración.
-
-Para esta entrega se adoptan estos supuestos:
-
-- Se dispone del repositorio de VESPER de la primera entrega y de los dos PDF. No se proporcionó un backend, una API ni el template administrativo HTML adicional mencionado en las instrucciones.
-- El archivo JavaScript de datos simulados solicitado por la pauta se implementa con persistencia en `localStorage`; `sessionStorage` conserva la sesión de la pestaña. Estos datos pertenecen al navegador y al origen de la aplicación.
-- El pago se simula de forma explícita y permite demostrar tanto aprobación como rechazo. No se solicitan tarjetas ni se procesan pagos reales.
-- El despacho tiene una tarifa de demostración de $3.990 CLP; el retiro tiene costo cero. Los precios se expresan en pesos chilenos.
-- Los reportes se calculan con los pedidos registrados localmente. No representan ventas de un sistema externo.
-- La autenticación y la restricción visual de rutas son educativas. Las cuentas y contraseñas de demostración se almacenan en el cliente; esta solución no proporciona seguridad de producción.
-
-La mención a una presentación con backend y frontend se cubre aquí explicando la separación entre interfaz y servicio simulado. Una API real, autenticación de servidor, base de datos remota y pasarela de pago requieren una etapa adicional y no se declaran implementadas.
-
-## 3. Actores
+## 2. Actores
 
 | Actor | Facultades |
 | --- | --- |
-| Visitante | Consulta la tienda pública, busca productos, utiliza el carrito, realiza un checkout simulado, envía una consulta local y puede registrarse. |
-| Cliente registrado | Accede a las funciones públicas, inicia/cierra sesión, mantiene su perfil y utiliza sus datos para completar el checkout. |
-| Administrador | Accede al panel, mantiene productos, categorías y usuarios, consulta pedidos, resúmenes, stock crítico y su perfil. |
+| Visitante | Navegar, consultar catálogo, usar un carrito temporal, comprar como invitado, enviar consultas y registrarse. |
+| Cliente registrado | Iniciar y cerrar sesión, recuperar sesión tras recargar, mantener perfil y dirección, usar un carrito persistente y consultar compras propias. |
+| Administrador | Acceder al panel, mantener productos, categorías, cuentas y roles, consultar compras y reportes y gestionar mensajes. |
+| Operador del despliegue | Configurar permisos de base de datos, variables secretas, migraciones y servicios en nube. |
 
-## 4. Requisitos funcionales y aceptación
+## 3. Requisitos funcionales
 
-Los identificadores permiten relacionar funcionalidad, código, demostración y casos del informe de testing.
+| ID | Requisito | Criterio de aceptación final | Cambio desde la parcial |
+| --- | --- | --- | --- |
+| RF-01 | Catálogo público en React | El visitante ve imágenes, nombres, categorías, precios y disponibilidad provenientes de la API. | Catálogo relacional inicializado por migración. |
+| RF-02 | Búsqueda y filtros | La consulta por texto y los filtros devuelven resultados coherentes. Si no hay coincidencias se muestra un estado vacío. | La API admite texto, categoría, disponibilidad y oferta. |
+| RF-03 | Detalle de producto | Se muestra la descripción, imagen, precio y stock. Un producto ausente ofrece regresar al catálogo. | Lectura REST y estado de error. |
+| RF-04 | Categorías y ofertas | Cada categoría permite acceder a sus productos. Ofertas presenta artículos con descuentos vigentes y precio efectivo. | Relaciones de categorías en PostgreSQL. |
+| RF-05 | Contenido y navegación | Inicio, catálogo, categorías, ofertas, nosotros, blog, artículos y contacto navegan mediante React Router. La portada conserva el recurso de video con imagen alternativa. | Se conservan diseño y activos. |
+| RF-06 | Registro y acceso | Se validan datos en interfaz y servidor. Un correo duplicado se rechaza. Un registro público crea un cliente y las credenciales correctas iniciarán sesión. | BCrypt, JWT y restricción de rol en servidor. |
+| RF-07 | Perfil y cierre de sesión | La cuenta activa puede actualizar sus datos permitidos y recuperar su sesión al recargar. El cierre impide renovar la sesión terminada. | Perfil persistente y rotación de credenciales de sesión. |
+| RF-08 | Carrito persistente | Las cantidades son enteras de 1 a 20 y respetan el stock disponible. Las mutaciones actualizan totales. El cliente recupera el carrito en otra sesión. | Carrito PostgreSQL para cuentas y carrito temporal para visitantes. |
+| RF-09 | Checkout validado | Una compra requiere líneas válidas, datos de cliente y modalidad de entrega. El despacho exige una dirección. El servidor calcula todos los importes. | Validación de compra y sincronización de inventario en servidor. |
+| RF-10 | Autocompletado | El checkout precarga los datos del perfil y de la dirección cuando están disponibles. El cliente puede revisarlos antes de confirmar. | Datos de cuenta y dirección obtenidos por API. |
+| RF-11 | Compra aprobada | Un pago aprobado registra pedido, líneas y pago. Se descuenta stock y se vacía el carrito correspondiente. Se conserva el detalle histórico y se devuelve el comprobante académico. | Transacción y protección de inventario ante concurrencia. |
+| RF-12 | Compra rechazada | El rechazo se identifica en la interfaz y permite reintentar. Conserva stock y carrito, y queda excluido de ventas aprobadas. | Registro del pago rechazado, sin pedido de venta. |
+| RF-13 | Administración de productos | El administrador crea, consulta, edita y elimina lógicamente. Se validan categoría, precio positivo, descuento y stock entero. | CRUD REST, persistencia y autorización. |
+| RF-14 | Administración de categorías | El administrador mantiene categorías, evita duplicados y recibe un conflicto al intentar retirar una categoría con productos activos asociados. | Integridad referencial y comprobación transaccional. |
+| RF-15 | Administración de usuarios | Se mantienen datos, roles y estados. Se impiden correos duplicados y acciones que desactiven o degraden al administrador activo o dejen al sistema sin administradores. | Control de rol, estados y contraseñas en el servidor. |
+| RF-16 | Pedidos y resúmenes | El administrador consulta pedidos, abre detalles y actualiza estados. El comprobante conserva nombre, precio unitario y cantidad registrados en la compra. | Acceso administrativo y estados persistidos. |
+| RF-17 | Historial y reportes | El cliente consulta sus compras. El panel calcula ventas a partir de pagos aprobados e identifica stock crítico de hasta cinco unidades. | Consultas sobre pedidos y productos de base de datos. |
+| RF-18 | Acceso administrativo | Un visitante recibe una solicitud de acceso. Un cliente tiene prohibidas las rutas y operaciones administrativas. La API comprueba propiedad de recursos privados. | Control en React y Spring Security, con verificación de propiedad en servicio. |
+| RF-19 | Contacto | El formulario valida nombre, correo, asunto y mensaje. El panel puede revisar mensajes y actualizar su estado. | Registro duradero y flujo de gestión. |
+| RF-20 | Persistencia e integridad | La base se inicializa con Flyway, preserva datos válidos y aplica restricciones. Una falta de conexión se comunica al usuario. | PostgreSQL es la fuente de verdad compartida. |
 
-| ID | Requisito | Criterio de aceptación |
-| --- | --- | --- |
-| RF-01 | Catálogo público en React | Un visitante puede abrir la tienda y ver los productos con imagen, nombre, categoría y precio sin iniciar sesión. Las listas se generan a partir de datos, mediante componentes reutilizables. |
-| RF-02 | Búsqueda y filtros | Escribir una consulta o elegir una categoría actualiza los productos visibles. Si no hay coincidencias se presenta un estado vacío comprensible. |
-| RF-03 | Detalle de producto | Desde un producto se accede a su información individual, disponibilidad y acción de compra; un identificador inexistente muestra una salida de recuperación. |
-| RF-04 | Categorías y ofertas | Hay una vista de categorías con acceso a sus productos y una vista de ofertas que presenta productos con descuento y su precio correspondiente. |
-| RF-05 | Contenido y navegación | La aplicación ofrece inicio, catálogo, nosotros, blog y detalle de artículo, contacto, acceso y registro; los enlaces internos cambian de vista sin recargar el documento. |
-| RF-06 | Registro y acceso | Se valida nombre, correo y contraseña. No se admite un correo duplicado. Credenciales incorrectas muestran un error; las correctas crean una sesión sin exponer la contraseña en la navegación. |
-| RF-07 | Perfil y cierre de sesión | Una cuenta conectada puede actualizar los datos permitidos de su perfil. Cerrar sesión actualiza el menú y restringe el acceso administrativo. |
-| RF-08 | Carrito persistente | Agregar productos, modificar cantidades o quitar líneas actualiza subtotales, total y contador. Las cantidades deben ser enteras y respetar el stock y el límite de 20 unidades por producto. Recargar conserva el carrito local válido. |
-| RF-09 | Checkout validado | El checkout presenta el resumen e identifica al cliente. Para despacho solicita datos de dirección y permite seleccionar la entrega. Un carrito vacío no puede generar un pedido. |
-| RF-10 | Autocompletado | Si hay una sesión con datos personales y dirección, el checkout se inicia con esos valores, que pueden revisarse antes de confirmar. |
-| RF-11 | Compra aprobada | Una aprobación simulada crea un pedido con fecha, cliente, detalle y totales; descuenta stock y vacía el carrito. La vista de éxito permite revisar el resumen. |
-| RF-12 | Compra rechazada | Un rechazo simulado lleva a la vista de error y permite reintentar. No crea un pedido, no descuenta stock y conserva el carrito. |
-| RF-13 | Administración de productos | Un administrador puede listar, crear, editar y eliminar productos. Se validan los campos requeridos, la categoría, el precio positivo, stock entero no negativo y descuento permitido. Los cambios se reflejan en la tienda y persisten al recargar. |
-| RF-14 | Administración de categorías | Un administrador puede crear, consultar, editar y eliminar categorías respetando las relaciones con productos y evitando nombres inválidos o duplicados. |
-| RF-15 | Administración de usuarios | Un administrador puede consultar y mantener cuentas y roles. Se rechazan correos duplicados y acciones que dejen al sistema sin administrador o eliminen/degraden la cuenta administrativa activa. |
-| RF-16 | Pedidos y resúmenes | El panel lista los pedidos aprobados y permite consultar un detalle tipo boleta, conservando el nombre y precio de cada producto al momento de la compra. No se presenta como documento tributario. |
-| RF-17 | Historial y reportes | Se puede consultar el historial de compras de una cuenta y reportes derivados de los pedidos. Se identifican productos con stock crítico, definido como cinco unidades o menos. |
-| RF-18 | Acceso administrativo | Sin sesión se solicita iniciar sesión para acceder al panel; un cliente sin rol administrador no accede a las funciones administrativas de la interfaz ni a sus operaciones del servicio. |
-| RF-19 | Contacto | El formulario valida datos y registra una consulta local. El resultado informa su carácter local; no afirma haber enviado un correo. |
-| RF-20 | Persistencia e integridad | Los datos iniciales se cargan cuando faltan y se conservan las modificaciones válidas anteriores. El JSON local ilegible se recupera mediante datos de respaldo; también se normalizan productos, usuarios y líneas de carrito al iniciar. El estado publicado por el servicio actualiza los componentes suscritos. |
-
-## 5. Mapa de navegación
-
-Las rutas se declaran en `src/App.jsx`. El punto de entrada `src/main.jsx` utiliza `HashRouter`: las direcciones se escriben después de `/#`, por ejemplo `/#/productos`. Así la navegación funciona en alojamiento estático sin exigir que el servidor resuelva cada ruta de React.
-
-| Grupo | Rutas |
-| --- | --- |
-| Tienda | `/`, `/productos`, `/productos/:id`, `/categorias`, `/categorias/:nombre`, `/ofertas` |
-| Contenido | `/nosotros`, `/blog`, `/blog/:slug`, `/contacto` |
-| Cuenta | `/login`, `/registro`, `/perfil` |
-| Compra | `/carrito`, `/checkout`, `/compra/:id`, `/pago-error` |
-| Panel | `/admin`, `/admin/productos`, `/admin/productos/nuevo`, `/admin/productos/:id` |
-| Mantenedores | `/admin/categorias`, `/admin/usuarios`, `/admin/usuarios/nuevo`, `/admin/usuarios/:id` |
-| Operación | `/admin/ordenes`, `/admin/ordenes/:id`, `/admin/reportes`, `/admin/perfil` |
-
-Flujo de compra: catálogo o categoría → detalle o carrito → checkout → compra aprobada o pago rechazado → resumen o reintento.
-
-Flujo administrativo: acceso con cuenta administradora → panel → mantenedores, órdenes o reportes → consulta o formulario → actualización de datos locales y de la interfaz.
-
-## 6. Requisitos no funcionales
+## 4. Requisitos no funcionales
 
 | ID | Requisito | Criterio verificable |
 | --- | --- | --- |
-| RNF-01 | Tecnología y estructura | React gestiona las vistas; Vite procesa JSX y genera el build; Bootstrap aporta estilos y rejilla. Datos, servicio, contexto, componentes y páginas tienen responsabilidades separadas. |
-| RNF-02 | Diseño responsivo | En móvil, tableta y escritorio, los elementos se reorganizan mediante la rejilla y utilidades de Bootstrap. Los formularios mantienen etiquetas legibles, el menú es utilizable y las tablas pueden desplazarse dentro de su contenedor. |
-| RNF-03 | Accesibilidad básica | Los campos tienen etiquetas, las imágenes de productos tienen texto alternativo, los controles usan elementos semánticos y los estados relevantes se anuncian con mensajes comprensibles. |
-| RNF-04 | Mantenibilidad | Los componentes reciben datos y callbacks por props; el estado de formularios y filtros permanece cerca de su uso. El servicio centraliza validación y persistencia para evitar reglas duplicadas en las páginas. |
-| RNF-05 | Pruebas ejecutables | Jasmine define los casos y aserciones; Karma los ejecuta en un navegador. La suite cubre renderizado, props, estado, eventos, condiciones y reglas relevantes del servicio. La pauta exige demostrar al menos 10 pruebas correctas. |
-| RNF-06 | Reproducibilidad | El repositorio incluye dependencias y scripts, instrucciones de instalación y ejecución, documentos y archivo comprimido de código fuente. Se registran los comandos y resultados reales de verificación. |
-| RNF-07 | Transparencia de la simulación | La interfaz y los documentos distinguen datos locales, consultas locales y pagos simulados de un servicio remoto. |
+| RNF-01 | Tecnologías | React, JSX, Vite, Bootstrap, React Router y Context. Spring Boot sobre Java 21, Maven, JPA y Flyway sobre PostgreSQL. |
+| RNF-02 | Responsividad e identidad | Interfaz utilizable en escritorio, tablet y móvil. Se mantienen estilos, marca, activos y estructura. Se verifica el inicio, catálogo, checkout y panel a anchos representativos. |
+| RNF-03 | Accesibilidad | Estructura semántica, controles etiquetados, navegación por teclado, alternativas de imágenes y notificación de resultados. |
+| RNF-04 | Seguridad | Secretos de entorno, BCrypt, JWT de corta duración, renovación en cookie HttpOnly, control de origen y autorización de roles y propietarios. |
+| RNF-05 | Integridad | Pesos chilenos enteros con `NUMERIC` y `BigDecimal`, claves y restricciones, control de concurrencia e idempotencia de checkout. |
+| RNF-06 | Calidad comprobable | Jasmine y Karma con HTML/LCOV/resumen JSON. JUnit 5 y pruebas de integración sobre PostgreSQL separado cuando disponible. |
+| RNF-07 | Operación | Logs del servidor, health de Actuator, Docker y despliegue HTTPS. Se pueden ejecutar ambos proyectos nuevamente a partir de sus repositorios. |
+| RNF-08 | Privacidad | La sesión guarda el token de acceso en memoria. Los secretos, contraseñas y hashes quedan fuera de contratos públicos, repositorios y artefactos. |
+| RNF-09 | Transparencia | Las vistas de checkout, pago y comprobante comunican que se trata de una simulación académica. |
 
-## 7. Diseño de la solución
+## 5. Casos de uso
 
-La migración reemplaza páginas HTML independientes por una aplicación de componentes. La interfaz conserva el lenguaje visual de VESPER y reutiliza sus imágenes. React Router representa cada vista mediante una ruta; el panel agrupa sus rutas de administración.
+| Caso | Flujo principal | Alternativas |
+| --- | --- | --- |
+| CU-01 Explorar tienda | Abrir inicio, buscar o filtrar, abrir detalle. | Sin resultados, producto retirado, servicio indisponible. |
+| CU-02 Gestionar cuenta | Registrar, iniciar sesión, guardar perfil, recargar, salir. | Correo duplicado, contraseña incorrecta o actualización sensible sin confirmación. |
+| CU-03 Comprar | Agregar artículos, editar cantidad, elegir entrega, confirmar simulación aprobada, abrir comprobante. | Stock insuficiente, entrega incompleta, pago rechazado, reintento y repetición idempotente. |
+| CU-04 Consultar historial | Acceder al perfil, revisar compras propias y abrir comprobante. | Sesión expirada o pedido que pertenece a otra cuenta. |
+| CU-05 Administrar catálogo y cuentas | Iniciar sesión como administrador, crear o editar un registro, verificar su publicación y retirarlo si procede. | Conflicto de categoría, correo duplicado, intento de quitar permisos propios o del último administrador. |
+| CU-06 Gestionar operación | Consultar un pedido y actualizar estado, revisar ventas y stock, abrir una consulta y cambiar su estado. | Usuario sin rol, transición inválida o registro ausente. |
+| CU-07 Enviar contacto | Completar campos con correo válido, enviar y verificar confirmación. | Datos incompletos o problema de comunicación. |
 
-La organización separa estas responsabilidades:
+## 6. Arquitectura, integración y datos
 
-- `src/data/seed.js`: datos JavaScript iniciales de productos, usuarios y categorías.
-- `src/services/store.js`: CRUD, validaciones, sesión, carrito, checkout y persistencia. Expone un snapshot y una suscripción a cambios.
-- `src/context/ShopContext.jsx`: publica el estado compartido a través de React. `useSyncExternalStore` conecta los componentes con el snapshot estable del servicio; al recibir una notificación React vuelve a leerlo.
-- `src/components/ProductCard.jsx` y `ProductList.jsx`: reciben `product` o `products` y el callback `onAdd`; presentan tarjetas y listas con estados de oferta, disponibilidad y lista vacía.
-- `src/components/Field.jsx` y `Feedback.jsx`: reutilizan etiquetas, campos controlados y mensajes condicionales. `Layout.jsx` comparte navegación, pie y título de página.
-- `src/pages/CatalogPage.jsx`: combina productos y categorías con búsqueda y filtro en los parámetros de URL `buscar` y `categoria`; recibe `showHero` y `offersOnly` para reutilizarse en inicio y ofertas.
-- `src/pages/ProductPage.jsx`: consulta el identificador de la ruta y mantiene localmente cantidad y mensajes.
-- `src/pages/AuthPages.jsx`: contiene `AuthPage` y `ProfilePage`, con formularios de acceso, registro y perfil; el perfil muestra el historial propio.
-- `src/pages/CartPages.jsx`: contiene `CartPage`, `CheckoutPage`, `Receipt`, `SuccessPage` y `PaymentErrorPage`; separa la edición del carrito, datos de entrega y resultado simulado.
-- `src/pages/ContactPage.jsx`, `InfoPages.jsx` y `src/data/articles.js`: contacto, categorías, nosotros, blog, artículos y página no encontrada.
-- `src/pages/AdminPages.jsx`: agrupa rutas y componentes de resumen, formularios de producto y usuario, categorías, pedidos, comprobantes, reportes y perfil administrativo.
+React se compila como frontend estático. El navegador solicita JSON a `/api`. En Cloudflare Pages una Function reenvía esas solicitudes a Spring Boot en Render y conserva la cookie del mismo origen. Spring Security valida identidad y rol. Los servicios aplican reglas dentro de transacciones, y los repositorios JPA acceden a PostgreSQL por JDBC. Flyway administra el esquema y Hibernate valida su correspondencia con las entidades. Supabase provee PostgreSQL administrado.
 
-Esta separación permite cambiar una regla, como el límite de cantidad, en el servicio y comprobarla independientemente de la apariencia. Los formularios controlados representan cada valor en estado React; las validaciones devuelven errores visibles en la interfaz. Las operaciones generan un estado candidato y lo persisten antes de publicarlo; un error de almacenamiento evita publicar una compra incompleta. Los datos compartidos se guardan juntos bajo `vesper_store_v2` y la sesión de la pestaña bajo `vesper_session`.
+Los grupos de datos son identidad (`roles`, `users`, `addresses`, `refresh_tokens`), catálogo (`categories`, `products`), compra (`carts`, `cart_items`, `orders`, `order_items`, `payments`) y contacto (`contact_messages`). El nombre y el precio de cada línea se guardan como datos históricos. La dirección de entrega del pedido describe el destino elegido en esa compra.
 
-### 7.1 Modelo de datos
+La tarifa de despacho es **$3.990 CLP** y el retiro cuesta **$0 CLP**. El precio efectivo incorpora el descuento vigente y se redondea al peso. La cantidad nunca supera 20 por producto ni el stock disponible. El comprobante académico usa los importes confirmados por la API.
 
-| Entidad | Datos principales y relaciones |
-| --- | --- |
-| Producto | `id`, `nombre`, `categoria`, `precio`, `descripcion`, `imagen`, `stock`, `descuento`. La categoría debe corresponder a una categoría existente. |
-| Categoría | `id`, `nombre`. Agrupa productos para navegación y administración. |
-| Usuario | `id`, `nombre`, `email`, `password` de demostración, `role`, `telefono`, `direccion`, `comuna`, `region`. |
-| Sesión | Identidad y datos permitidos de la cuenta activa, sin contraseña. Se mantiene por pestaña. |
-| Línea de carrito | `productId`, `cantidad`. Obtiene precio y disponibilidad del producto vigente. |
-| Pedido | `id`, `fecha`, `userId` opcional, `cliente`, `items`, `subtotal`, `envio`, `total`. Cada ítem conserva nombre, precio y cantidad al confirmar. |
-| Consulta | Datos validados del formulario de contacto, registrados localmente. |
+## 7. Seguridad y trazabilidad
 
-El total se calcula con el precio unitario aplicable, incluyendo el descuento del producto, multiplicado por la cantidad, más el costo de entrega. La compra se valida nuevamente al confirmar para evitar confirmar productos inexistentes o cantidades superiores al stock.
+Los controladores reciben DTO validados. Los endpoints privados requieren Bearer JWT. El servidor consulta el usuario activo, la vigencia de su sesión y sus permisos. La renovación emite tokens nuevos y revoca el anterior. El acceso administrativo y la propiedad se comprueban de forma independiente. Los comprobantes de invitado requieren una referencia opaca. Las cookies de producción son seguras, de origen propio y accesibles únicamente mediante HTTP.
 
-### 7.2 Restricciones de almacenamiento
+| Requisitos | Fuente de implementación | Evidencia que corresponde |
+| --- | --- | --- |
+| RF-01–RF-05 | `src/App.jsx`, `src/pages/CatalogPage.jsx`, `ProductPage.jsx`, `InfoPages.jsx`, `cl.vesper.catalog` | Suite frontend y recorrido público responsive. |
+| RF-06, RF-07, RF-10, RF-18 | `AuthPages.jsx`, `ShopContext.jsx`, `cl.vesper.auth`, `cl.vesper.security` | Registro, autenticación, renovación, restricciones y perfil. |
+| RF-08, RF-09, RF-11, RF-12, RF-16, RF-17 | `CartPages.jsx`, `AdminPages.jsx`, `cl.vesper.commerce` | Pruebas de checkout e inventario, historial y panel. |
+| RF-13–RF-15 | `AdminPages.jsx`, API de catálogo y usuarios | CRUD administrativo, validación y conflictos. |
+| RF-19 | `ContactPage.jsx`, `AdminPages.jsx`, `cl.vesper.contact` | Registro, consulta administrativa, actualización de estado. |
+| RF-20 | Migraciones Flyway, configuración Spring y servicios Fetch | Arranque con PostgreSQL, verificación de integridad, resultado persistido y recuperación de conexión. |
 
-La persistencia no se comparte entre computadoras o navegadores. Limpiar los datos del sitio elimina la información local. `localStorage` no reemplaza una base de datos segura; cualquier usuario con herramientas del navegador puede inspeccionarlo o modificarlo. No deben utilizarse datos personales ni contraseñas reales durante la demostración.
+Consultar el [informe de testing](cobertura-testing.md) y la [matriz](matriz-cumplimiento.md) para los resultados observados y las comprobaciones pendientes.
 
-## 8. Relación con la rúbrica
+## 8. Restricciones
 
-| Indicador | Evidencia a presentar |
-| --- | --- |
-| IE2.1.1 e IE2.1.3 | Estructura React y navegación funcional; explicación del motivo de la migración y separación de responsabilidades. |
-| IE2.1.2 e IE2.1.4 | Un componente reutilizable con props, un formulario con estado controlado y la misma vista a diferentes anchos con Bootstrap. |
-| IE2.2.1 e IE2.2.2 | Suite Jasmine/Karma, al menos 10 pruebas correctas y ejemplos de renderizado, estado y eventos. |
-| IE2.3.1 e IE2.3.2 | Configuración del entorno, aislamiento mediante datos de prueba o mocks, ejecución y análisis del informe de testing. |
-
-La configuración está en `karma.conf.cjs`; `tests/index.js` carga las especificaciones y los módulos de `src` para que las vistas sin ejecutar también aparezcan en el denominador de cobertura. `src/main.jsx`, que monta la aplicación en el navegador, queda fuera de esa instrumentación. Los casos se agrupan en `tests/components.spec.jsx`, `tests/admin.spec.jsx` y `tests/store.spec.js`, con utilidades DOM en `tests/helpers.jsx`.
-
-La cobertura se debe expresar con precisión: cantidad de casos ejecutados, funcionalidades y escenarios comprobados, y, si se genera instrumentación, porcentajes medidos sobre los archivos incluidos. Ninguno de esos valores equivale por sí solo a ausencia total de defectos.
-
-## 9. Entregables y revisión de cierre
-
-1. Repositorio público actualizado: `https://github.com/Go-tei/vesper`.
-2. Proyecto frontend comprimido con fuentes, archivos de configuración e instrucciones; excluir dependencias instaladas y datos privados.
-3. Esta ERS V2 actualizada, con integrantes, sección y fecha de presentación completos.
-4. Informe de cobertura de testing con casos, resultados, alcance y limitaciones reales.
-5. Presentación de 15 minutos y preparación para 5 minutos de preguntas individuales.
-
-Antes de presentar, verificar el catálogo público, ambos resultados del checkout, los mantenedores con cuenta administradora, la persistencia después de recargar y el funcionamiento en diferentes tamaños de pantalla. Ejecutar nuevamente los comandos de prueba y build documentados en el repositorio y conservar sus resultados.
+Los datos de demostración son ficticios. Los precios y la tarifa corresponden al alcance académico. La verificación externa depende de acceso a Supabase, Render, Cloudflare y GitHub. La compatibilidad con Safari en iPhone requiere una prueba en ese navegador real. La revisión de interacción en Chromium a tamaños móviles constituye evidencia de responsividad.

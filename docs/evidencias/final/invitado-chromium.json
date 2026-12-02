@@ -1,0 +1,26 @@
+{
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "backend": "Spring Boot + PostgreSQL local por proxy de Vite",
+  "attempts": {
+    "rejectedPreservedStock": true,
+    "rejectedPreservedCartAndDraft": true,
+    "approvedReducedStock": true
+  },
+  "receipt": {
+    "httpOnly": true,
+    "exactPath": true,
+    "sameSite": "Lax",
+    "reload": true,
+    "privateContextWithoutCookie": 404
+  },
+  "frontendStorageKeys": {
+    "local": [
+      "vesper_guest_cart"
+    ],
+    "session": []
+  }
+}
