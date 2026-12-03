@@ -8,7 +8,6 @@ import { PageTitle } from '../components/Layout';
 import Field from '../components/Field';
 import Feedback from '../components/Feedback';
 import LoadState from '../components/LoadState';
-import StarkenQuotePanel from '../components/StarkenQuotePanel';
 
 const shippingCost = 3990;
 
@@ -236,7 +235,6 @@ function CheckoutForm({ shop }) {
       },
   );
   const [payment, setPayment] = useState('exitoso');
-  const [quotingStarken, setQuotingStarken] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -247,13 +245,7 @@ function CheckoutForm({ shop }) {
 
   async function submit(event) {
     event.preventDefault();
-    if (
-      quotingStarken ||
-      busy ||
-      pending.current?.submitting ||
-      !lines.every((line) => line.disponible)
-    )
-      return;
+    if (busy || pending.current?.submitting || !lines.every((line) => line.disponible)) return;
 
     const validation = {};
     if (!validName(data.nombre)) validation.nombre = 'Ingresa un nombre de 3 a 100 caracteres.';
@@ -335,22 +327,13 @@ function CheckoutForm({ shop }) {
             <select
               id="entrega"
               className="form-select mb-3"
-              value={quotingStarken ? 'starken' : data.entrega}
-              disabled={busy}
-              onChange={(event) => {
-                const delivery = event.target.value;
-                setQuotingStarken(delivery === 'starken');
-                setError('');
-                if (delivery !== 'starken') setData({ ...data, entrega: delivery });
-              }}
+              value={data.entrega}
+              onChange={(e) => setData({ ...data, entrega: e.target.value })}
             >
               <option value="despacho">Despacho a domicilio — {formatCLP(shippingCost)}</option>
               <option value="retiro">Retiro en Santiago — gratis</option>
-              <option value="starken">Starken — solo cotización</option>
             </select>
-            {quotingStarken ? (
-              <StarkenQuotePanel />
-            ) : data.entrega === 'despacho' ? (
+            {data.entrega === 'despacho' ? (
               <div className="row">
                 {[
                   ['direccion', 'Dirección'],
@@ -375,29 +358,25 @@ function CheckoutForm({ shop }) {
                 Retiro de demostración en Santiago Centro. Te contactaremos para coordinar.
               </p>
             )}
-            {!quotingStarken && (
-              <>
-                <h2 className="h4">Pago de demostración</h2>
-                <p className="small">No ingreses datos bancarios. Este flujo no realiza cobros.</p>
-                <label className="form-label" htmlFor="pago">
-                  Resultado de la simulación
-                </label>
-                <select
-                  id="pago"
-                  className="form-select mb-4"
-                  value={payment}
-                  onChange={(e) => setPayment(e.target.value)}
-                >
-                  <option value="exitoso">Pago aprobado</option>
-                  <option value="fallido">Pago rechazado</option>
-                </select>
-                <button className="btn btn-vesper w-100" disabled={busy}>
-                  {busy
-                    ? 'Procesando compra…'
-                    : `Confirmar compra simulada · ${formatCLP(subtotal + envio)}`}
-                </button>
-              </>
-            )}
+            <h2 className="h4">Pago de demostración</h2>
+            <p className="small">No ingreses datos bancarios. Este flujo no realiza cobros.</p>
+            <label className="form-label" htmlFor="pago">
+              Resultado de la simulación
+            </label>
+            <select
+              id="pago"
+              className="form-select mb-4"
+              value={payment}
+              onChange={(e) => setPayment(e.target.value)}
+            >
+              <option value="exitoso">Pago aprobado</option>
+              <option value="fallido">Pago rechazado</option>
+            </select>
+            <button className="btn btn-vesper w-100" disabled={busy}>
+              {busy
+                ? 'Procesando compra…'
+                : `Confirmar compra simulada · ${formatCLP(subtotal + envio)}`}
+            </button>
           </form>
         </div>
         <aside className="col-lg-4">
@@ -413,14 +392,8 @@ function CheckoutForm({ shop }) {
             ))}
             <hr />
             <p>Subtotal: {formatCLP(subtotal)}</p>
-            {quotingStarken ? (
-              <p className="small">La tarifa de Starken se muestra solo como referencia.</p>
-            ) : (
-              <>
-                <p>Envío: {formatCLP(envio)}</p>
-                <p className="price">Total: {formatCLP(subtotal + envio)}</p>
-              </>
-            )}
+            <p>Envío: {formatCLP(envio)}</p>
+            <p className="price">Total: {formatCLP(subtotal + envio)}</p>
             <Link to="/carrito">Editar carrito</Link>
           </div>
         </aside>
