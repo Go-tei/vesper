@@ -81,11 +81,13 @@ Referencia para el pooler, TLS y Data API.
 
 [Servicios gratuitos de Render](https://render.com/docs/free) · [Blueprints](https://render.com/docs/blueprint-spec)
 
+El servicio VESPER en Render respondió `UP` y sirvió los 13 productos de Supabase. [Estado de la API](https://vesper-backend-53cp.onrender.com/actuator/health) · [Catálogo](https://vesper-backend-53cp.onrender.com/api/products)
+
 ## 3. Cloudflare Pages
 
-1. En **Workers & Pages**, crea un proyecto **Pages** mediante **Connect to Git** y elige `Go-tei/vesper`. Para validar la integración antes de publicar, usa un despliegue de vista previa de la rama de desarrollo y autoriza su origen concreto en Render. La rama de producción será `main` una vez aprobada la integración.
-2. Configura **Framework preset** como Vite si se ofrece, **Build command** `npm run build`, **Build output directory** `dist` y **Root directory** en la raíz. Agrega `NODE_VERSION=22` a la configuración de compilación.
-3. En **Settings → Variables and Secrets**, agrega `API_ORIGIN` en los entornos requeridos con el origen HTTPS exacto del servicio de Render, sin `/api` ni otra ruta. Deja `VITE_API_URL` sin definir para usar `/api`. Pages genera la función en `functions/api/[[path]].js`.
+1. En **Workers & Pages**, crea un proyecto **Pages** mediante **Connect to Git** y elige `Go-tei/vesper` con la rama de producción `main`. Para una vista previa, autoriza su origen concreto en Render.
+2. Configura **Framework preset** como Vite si se ofrece, **Build command** `npm run build`, **Build output directory** `dist` y **Root directory** en la raíz. Agrega `NODE_VERSION=22.16.0` a la configuración de compilación.
+3. En **Settings → Variables and Secrets**, agrega `API_ORIGIN=https://vesper-backend-53cp.onrender.com` en los entornos requeridos. Deja `VITE_API_URL` sin definir para usar `/api`. Pages genera la función en `functions/api/[[path]].js`.
 4. En Render configura `CORS_ALLOWED_ORIGINS` con el origen exacto de Pages, más los orígenes verificados que usarás. Revisa la aplicación desde esa URL. La cookie `HttpOnly` y `Secure` viaja en el mismo origen de la tienda al iniciar sesión y al recargar.
 5. Desde dos navegadores, inicia sesión con perfiles de demostración autorizados. Crea un producto de prueba, confirma su aparición en el segundo navegador y realiza una compra simulada. Comprueba stock, historial, recarga de sesión y restricciones por rol. Repite el flujo de recarga en Safari de iPhone.
 

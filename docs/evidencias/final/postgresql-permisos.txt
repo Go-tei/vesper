@@ -1,10 +1,9 @@
- initial_products 
+ initial_products
 ------------------
                13
 (1 row)
 
- application_can_create | application_can_read_flyway | public_api_can_use_schema | application_can_update_product 
+ application_can_create | application_can_read_flyway | public_api_can_use_schema | application_can_update_product
 ------------------------+-----------------------------+---------------------------+--------------------------------
  f                      | f                           | f                         | t
 (1 row)
-

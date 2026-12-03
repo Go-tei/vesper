@@ -23,7 +23,7 @@ El proxy local de Vite envía `/api` a `http://127.0.0.1:8090`. Cambia ese desti
 ## Arquitectura y publicación
 
 - **Tienda**. React en Cloudflare Pages. `functions/api/[[path]].js` reenvía las llamadas a la API usando `API_ORIGIN`.
-- **API**. Spring Boot 3.5, Java 21 y Maven Wrapper en un proyecto independiente preparado para Render Docker.
+- **API**. Spring Boot 3.5, Java 21 y Maven Wrapper en un proyecto independiente desplegado en Render Docker. [Backend](https://github.com/Go-tei/vesper-backend) · [Swagger](https://vesper-backend-53cp.onrender.com/swagger-ui/index.html)
 - **Base de datos**. Esquema privado PostgreSQL gestionado por Flyway. Supabase aloja la base remota.
 - **Sesión**. Access token en memoria y, para restaurar la sesión, una cookie de renovación HttpOnly.
 
